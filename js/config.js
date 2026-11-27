@@ -14,7 +14,7 @@ export const siteConfig = {
 
     developer: {
         name: "Bruno Diniz",
-        url: "https://bdiniz87.github.io/"
+        url: "https://bdiniz.com.br/?utm_source=imovelpro&utm_medium=footer&utm_campaign=portfolio"
     },
 
     broker: {
