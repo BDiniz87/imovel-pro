@@ -150,7 +150,7 @@ O ImóvelPro será também vitrine comercial. Criar contas administrativas tempo
 11. Integração pública.
 12. Modernização dos detalhes.
 13. Testes funcionais e de segurança.
-14. Hospedagem e publicação.
+14. Hospedagem, configuração do subdomínio e publicação.
 15. Backup e restauração.
 16. Preparação das demonstrações.
 
@@ -159,3 +159,13 @@ O ImóvelPro será também vitrine comercial. Criar contas administrativas tempo
 Implementar em etapas pequenas, explicar conceitos, propor exercícios, testar no computador e celular e realizar commits por funcionalidade. Atualizar a porcentagem de progresso somente após commits concluídos.
 
 Ainda serão definidos o esquema definitivo de documentos, representação dos estados e preços, separação pública/privada, regras de segurança, consistência entre Firestore e Storage e detalhes dos scripts administrativos. Nomes de arquivos e campos propostos podem ser ajustados durante a implementação. Nenhuma alteração de código foi realizada na etapa de planejamento.
+
+## 13. Hospedagem e domínios
+
+-   A demonstração comercial do ImóvelPro utilizará o subdomínio `imovelpro.bdiniz.com.br`, vinculado à marca profissional do desenvolvedor.
+-   Hospedar no Firebase Hosting do projeto ImóvelPro, independente do projeto Firebase do portfólio `bdiniz.com.br`.
+-   Configurar os registros DNS no Registro.br conforme as instruções do Firebase Hosting e validar o certificado HTTPS antes da migração.
+-   Não é necessário registrar outro domínio para criar o subdomínio. Os custos de hospedagem e demais serviços Firebase dependem do plano e do consumo.
+-   Manter o endereço atual `https://bdiniz87.github.io/imovel-pro/` durante o desenvolvimento. Após validar a nova hospedagem, redirecionar o endereço antigo para `https://imovelpro.bdiniz.com.br/` e atualizar os links do portfólio.
+-   Cada cliente comercial terá sua própria instalação e projeto Firebase, preferencialmente com domínio próprio. O subdomínio do ImóvelPro permanecerá como vitrine e ambiente demonstrativo.
+-   A configuração do subdomínio será realizada na etapa de hospedagem e publicação; ainda não foi executada.
