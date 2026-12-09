@@ -221,3 +221,32 @@ Separar lavabos dos banheiros. Dormitórios incluem suítes, e banheiros incluem
 Permitir andares negativos para representar subsolos e utilizar `null` para informações opcionais desconhecidas ou não aplicáveis.
 
 O reaproveitamento de código não impede melhorias técnicas quando necessárias. Evitar refatorações e abstrações sem benefícios concretos.
+## Ambiente de desenvolvimento e identidade administrativa — 09/12/2026
+
+### Ambiente de desenvolvimento
+
+- Manter o Node.js 26.4.0 no ambiente local enquanto não houver problemas de compatibilidade.
+- Utilizar uma versão oficialmente suportada pelo Firebase para o runtime das Cloud Functions.
+- Utilizar o Firebase JavaScript SDK 13.4.0 via CDN, mantendo a mesma versão em todos os imports.
+- Utilizar a região `southamerica-east1` para as futuras Cloud Functions.
+- Realizar o desenvolvimento e os testes funcionais diretamente no projeto Firebase `imovelpro-bdiniz`, utilizando dados fictícios.
+- Adiar a configuração do Firebase Emulator Suite para a etapa de revisão de segurança do painel administrativo, antes da disponibilização comercial.
+- Implementar regras de segurança progressivamente, sem utilizar permissões excessivas para facilitar o desenvolvimento.
+
+### Identidade visual administrativa
+
+- Utilizar exclusivamente o tema claro no painel administrativo, incluindo login e futura PWA.
+- Preservar os temas claro e escuro no site público.
+- Permitir a personalização independente da identidade visual do painel administrativo.
+- Centralizar os estilos e variáveis administrativas em `css/admin/admin.css`.
+- Priorizar produtividade, simplicidade, responsividade e acessibilidade.
+
+### Autenticação administrativa
+
+- Centralizar a inicialização dos serviços Firebase em `js/services/firebase.js`.
+- Centralizar a autorização e a proteção das páginas em `js/admin/authGuard.js`.
+- Consultar a autorização administrativa diretamente no servidor com `getDocFromServer()`.
+- Exibir o conteúdo administrativo somente após a validação da sessão e da autorização.
+- Manter a proteção efetiva dos dados nas regras de segurança e nas validações do backend.
+
+Os testes funcionais iniciais de autenticação foram concluídos com sucesso. Os testes de acesso indevido e a revisão completa das regras de segurança permanecem pendentes.
