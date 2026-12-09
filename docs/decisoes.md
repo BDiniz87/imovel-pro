@@ -179,3 +179,45 @@ Configuração inicial realizada em 03/12/2026:
 - Versionar configurações e regras, sem credenciais privadas, arquivos de ambiente ou backups privados. Confirmar projeto e conta antes de cada deploy.
 - Ambiente local utiliza Node.js 26.4.0; foi observado aviso de incompatibilidade da dependência `superstatic`. Avaliar migração para Node.js 24 LTS antes de etapas que dependam dessa compatibilidade.
 - SDK, regras funcionais, testes, estratégia de backup do Firestore e hospedagem definitiva permanecem pendentes.
+
+## Reaproveitamento de componentes e arquitetura administrativa — 09/12/2026
+
+O painel administrativo do Automóveis do Chiquinho será a principal referência visual, estrutural e funcional para o desenvolvimento do painel do ImóvelPro.
+
+Priorizar o reaproveitamento de soluções já utilizadas e validadas, adaptando-as às necessidades do mercado imobiliário.
+
+### Automóveis do Chiquinho
+
+- Estrutura visual e navegação administrativa.
+- Autenticação e autorização.
+- Listagem, cadastro e edição de anúncios.
+- Gerenciamento, compressão e ordenação de fotografias.
+- Catálogo modular de diferenciais.
+- Validação de formulários e tratamento de operações administrativas.
+
+### Listas & Tarefas
+
+Reaproveitar os componentes reutilizáveis de interface:
+
+- `js/components/modal.js`
+- `js/components/toast.js`
+- Funções utilitárias aplicáveis de `js/utils.js`.
+- Estilos CSS correspondentes, adaptados à identidade visual e aos temas do ImóvelPro.
+
+Preservar acessibilidade, responsividade, modularização e segurança na renderização de conteúdo.
+
+### Arquitetura e modelagem
+
+Adotar arquitetura híbrida, utilizando Firebase SDK para operações simples e Cloud Functions para operações críticas de publicação, sincronização e privacidade.
+
+A modelagem técnica do Firestore será mantida em `docs/firestore.md`.
+
+Manter os diferenciais predefinidos em português, seguindo a abordagem utilizada no Automóveis do Chiquinho.
+
+Utilizar indicadores explícitos para preços sob consulta, campos de controle administrativo e preservação da data da primeira publicação.
+
+Separar lavabos dos banheiros. Dormitórios incluem suítes, e banheiros incluem os banheiros das suítes, mas não os lavabos.
+
+Permitir andares negativos para representar subsolos e utilizar `null` para informações opcionais desconhecidas ou não aplicáveis.
+
+O reaproveitamento de código não impede melhorias técnicas quando necessárias. Evitar refatorações e abstrações sem benefícios concretos.
