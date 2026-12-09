@@ -250,3 +250,23 @@ O reaproveitamento de código não impede melhorias técnicas quando necessária
 - Manter a proteção efetiva dos dados nas regras de segurança e nas validações do backend.
 
 Os testes funcionais iniciais de autenticação foram concluídos com sucesso. Os testes de acesso indevido e a revisão completa das regras de segurança permanecem pendentes.
+## Estrutura visual e componentes administrativos — 09/12/2026
+
+- Painel administrativo com identidade visual própria, personalizável
+  conforme o cliente.
+- Utilizar tema claro no ambiente administrativo, sem necessidade
+  de implementar tema escuro nesta versão.
+- Centralizar os estilos administrativos compartilhados em
+  `css/admin/admin.css`.
+- Reaproveitar os componentes de modais e toasts do Listas & Tarefas,
+  adaptados à identidade visual do ImóvelPro.
+- Padronizar os modais com ícone SVG alinhado ao título,
+  botão de fechamento e ações no rodapé.
+- Utilizar modais de confirmação, exclusão e preenchimento.
+- Utilizar toasts de sucesso, erro, atenção e informação.
+- Priorizar esses componentes em vez de alert(), confirm() e prompt()
+  nativos do navegador.
+- Manter a opção de visualizar o site público no painel administrativo.
+
+Testes funcionais e visuais dos componentes realizados com sucesso
+no ambiente local.

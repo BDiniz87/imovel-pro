@@ -4,21 +4,33 @@ import {
 
 import { auth } from "../services/firebase.js";
 import { protectAdminPage } from "./authGuard.js";
+import { showConfirm } from "../components/modal.js";
+import { handleError } from "../utils.js";
 
 const adminEmail = document.getElementById("admin-email");
 const logoutButton = document.getElementById("logout-button");
-const logoutMessage = document.getElementById("logout-message");
 
 // Inicializa o painel após verificar a autorização.
 protectAdminPage((user) => {
-    adminEmail.textContent = user.email || "";
+    adminEmail.textContent = user.email
+        ? `Conectado como ${user.email}`
+        : "";
 });
 
-// Encerra a sessão administrativa.
+// Encerra a sessão administrativa após confirmação.
 logoutButton.addEventListener("click", async () => {
+
+    const confirmed = await showConfirm({
+        title: "Encerrar sessão?",
+        message: "Você deseja sair do painel administrativo?",
+        confirmText: "Sair",
+        cancelText: "Cancelar"
+    });
+
+    if (!confirmed) return;
+
     logoutButton.disabled = true;
     logoutButton.textContent = "Saindo...";
-    logoutMessage.textContent = "";
 
     try {
         await signOut(auth);
@@ -26,10 +38,7 @@ logoutButton.addEventListener("click", async () => {
         window.location.replace("./index.html");
 
     } catch (error) {
-        console.error("Erro ao encerrar sessão:", error);
-
-        logoutMessage.textContent =
-            "Não foi possível sair. Tente novamente.";
+        handleError(error, "Não foi possível sair. Tente novamente.");
 
         logoutButton.disabled = false;
         logoutButton.textContent = "Sair";

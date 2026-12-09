@@ -8,28 +8,113 @@
     <title>Painel Administrativo | ImóvelPro</title>
 
     <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin/admin.css">
+    <link rel="stylesheet" href="../css/admin/painel.css">
+    <link rel="stylesheet" href="../css/components/modal.css">
+    <link rel="stylesheet" href="../css/components/toast.css">
 </head>
 <body>
-    <main class="container">
-        <p id="loading" role="status">
-            Verificando acesso...
-        </p>
+    <div id="loading" class="loading" role="status">
+        Verificando acesso...
+    </div>
 
-        <section id="admin-content" hidden>
-            <h1>Painel Administrativo</h1>
+    <div id="admin-content" hidden>
+        <header class="admin-header">
+            <p class="admin-brand">Imóvel<span>Pro</span></p>
 
-            <p>Bem-vindo ao ImóvelPro!</p>
-
-            <p id="admin-email"></p>
-
-            <button type="button" id="logout-button">
+            <button
+                id="logout-button"
+                class="admin-button"
+                type="button"
+            >
                 Sair
             </button>
+        </header>
 
-            <p id="logout-message" role="status"></p>
-        </section>
-    </main>
+        <main class="admin-main">
+            <h1>Painel administrativo</h1>
+
+            <p class="admin-description">
+                Gerencie seus imóveis e anúncios.
+            </p>
+
+            <p id="admin-email" class="admin-user"></p>
+
+            <p
+                id="logout-message"
+                class="admin-error"
+                role="status"
+            ></p>
+
+            <nav class="admin-actions" aria-label="Ações administrativas">
+
+                <!-- Gerenciamento de imóveis -->
+                <div class="admin-action" aria-disabled="true">
+                    <span class="admin-action-icon">
+                        <svg width="24" height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>
+                            <path d="M9 21v-8h6v8"/>
+                        </svg>
+                    </span>
+
+                    <div class="admin-action-content">
+                        <h2>Gerenciar imóveis</h2>
+                        <p>Cadastre, edite e gerencie seus anúncios.</p>
+                        <p>Em desenvolvimento</p>
+                    </div>
+                </div>
+
+                <!-- Acesso ao site público -->
+                <a
+                    href="../index.html"
+                    class="admin-action"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <span class="admin-action-icon">
+                        <svg width="24" height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M2 12h20"/>
+                            <ellipse cx="12" cy="12" rx="4" ry="10"/>
+                        </svg>
+                    </span>
+
+                    <div class="admin-action-content">
+                        <h2>Visualizar site</h2>
+                        <p>Acesse o site público em uma nova aba.</p>
+                    </div>
+
+                    <svg class="admin-action-arrow"
+                        width="20" height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M13 5h6v6"/>
+                        <path d="m19 5-9 9"/>
+                        <path d="M19 13v6H5V5h6"/>
+                    </svg>
+                </a>
+            </nav>
+        </main>
+    </div>
 
     <script type="module" src="../js/admin/painel.js"></script>
 </body>

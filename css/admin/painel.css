@@ -1,0 +1,91 @@
+/* Identificação do administrador */
+.admin-user {
+    margin: 12px 0 0;
+    color: var(--admin-text-secondary);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+/* Ações disponíveis no painel */
+.admin-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.admin-action {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    background-color: var(--admin-surface);
+    color: var(--admin-text);
+    text-decoration: none;
+    transition:
+        border-color var(--admin-transition),
+        box-shadow var(--admin-transition);
+}
+
+.admin-action:hover {
+    border-color: var(--admin-accent);
+    box-shadow: var(--admin-shadow);
+}
+
+.admin-action-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background-color: var(--admin-background);
+    color: var(--admin-accent);
+}
+
+.admin-action-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-action-content h2 {
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+}
+
+.admin-action-content p {
+    margin: 0;
+    color: var(--admin-text-secondary);
+    font-size: 0.9rem;
+}
+
+.admin-action-arrow {
+    flex-shrink: 0;
+    color: var(--admin-text-secondary);
+}
+
+/* Ações ainda não implementadas */
+.admin-action[aria-disabled="true"] {
+    opacity: 0.65;
+    cursor: default;
+}
+
+.admin-action[aria-disabled="true"]:hover {
+    border-color: var(--admin-border);
+    box-shadow: none;
+}
+
+@media (max-width: 600px) {
+    .admin-action {
+        padding: 18px;
+        gap: 12px;
+    }
+
+    .admin-action-icon {
+        width: 42px;
+        height: 42px;
+    }
+}
