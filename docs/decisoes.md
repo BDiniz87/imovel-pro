@@ -270,3 +270,44 @@ Os testes funcionais iniciais de autenticação foram concluídos com sucesso. O
 
 Testes funcionais e visuais dos componentes realizados com sucesso
 no ambiente local.
+## 11/12/2026 — Listagem administrativa e ferramentas de desenvolvimento
+
+### Gerenciamento de imóveis
+
+- Implementada a página administrativa `admin/imoveis.html`.
+- Integração com a coleção privada `properties` do Firestore.
+- Componente reutilizável para os cards administrativos.
+- Pesquisa por título, bairro e cidade, desconsiderando acentos e diferenças entre maiúsculas e minúsculas.
+- Filtros combinados por tipo, finalidade e situação.
+- Filtro padrão "Em carteira", que exclui imóveis arquivados.
+- Filtro "Todas", que inclui todas as situações.
+- Limpeza dos filtros com retorno à configuração padrão.
+- Tratamento de carregamento, erros e ausência de resultados.
+- Suporte à venda e ao aluguel simultâneos, preços sob consulta e rascunhos incompletos.
+- Layout responsivo validado em desktop e dispositivo móvel simulado.
+
+Os botões de gerenciamento permanecem desabilitados até a implementação das respectivas funcionalidades.
+
+### Ferramentas de desenvolvimento
+
+- Instalação do Google Cloud CLI.
+- Autenticação administrativa utilizando Application Default Credentials (ADC).
+- Firebase Admin SDK instalado em ambiente Node.js isolado na pasta `scripts`.
+- Criação de scripts de conexão, inserção e exclusão de imóveis fictícios.
+- Identificação dos registros de teste por IDs específicos e campos de controle.
+- Confirmação obrigatória para operações de gravação e exclusão.
+- Suporte ao modo de simulação.
+- Inserção idempotente e operações realizadas em transações.
+- Testes de conexão, inserção, exclusão e reinserção concluídos com sucesso.
+- Instruções de utilização documentadas em `scripts/README.md`.
+
+Os scripts administrativos não deverão integrar os arquivos publicados na hospedagem.
+
+### Pendências
+
+- Cadastro e edição de imóveis.
+- Gerenciamento de fotografias e miniaturas.
+- Implementação das ações dos cards administrativos.
+- Exigir a restauração de imóveis arquivados antes de permitir sua publicação.
+- Validação das regras de publicação e sincronização com a coleção pública.
+- Remoção dos registros fictícios antes da disponibilização comercial.

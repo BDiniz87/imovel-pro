@@ -1,0 +1,70 @@
+[
+    {
+        "id": "test-apartamento-centro",
+        "title": "Apartamento no Centro",
+        "type": "apartamento",
+        "purposes": ["venda"],
+        "salePrice": 420000,
+        "salePriceOnRequest": false,
+        "saleStatus": "available",
+        "status": "published",
+        "featured": true,
+        "location": {
+            "city": "Botucatu",
+            "state": "SP",
+            "neighborhood": "Centro"
+        }
+    },
+    {
+        "id": "test-sala-comercial",
+        "title": "Sala comercial",
+        "type": "comercial",
+        "purposes": ["aluguel"],
+        "rentPrice": 1800,
+        "rentPriceOnRequest": false,
+        "rentStatus": "available",
+        "status": "hidden",
+        "featured": false,
+        "location": {
+            "city": "Botucatu",
+            "state": "SP",
+            "neighborhood": "Vila dos Lavradores"
+        }
+    },
+    {
+        "id": "test-terreno-jardim-america",
+        "title": "Terreno no Jardim América",
+        "type": "terreno",
+        "purposes": ["venda"],
+        "salePrice": 250000,
+        "salePriceOnRequest": false,
+        "saleStatus": "available",
+        "status": "archived",
+        "featured": false,
+        "location": {
+            "city": "Botucatu",
+            "state": "SP",
+            "neighborhood": "Jardim América"
+        }
+    },
+    {
+        "id": "test-casa-sob-consulta",
+        "title": "Casa de alto padrão",
+        "type": "casa",
+        "purposes": ["venda"],
+        "salePriceOnRequest": true,
+        "saleStatus": "available",
+        "status": "published",
+        "featured": false,
+        "location": {
+            "city": "Botucatu",
+            "state": "SP",
+            "neighborhood": "Recanto Azul"
+        }
+    },
+    {
+        "id": "test-rascunho-incompleto",
+        "title": "Imóvel em cadastramento",
+        "status": "draft"
+    }
+]
