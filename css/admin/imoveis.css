@@ -1,0 +1,370 @@
+/* Cabeçalho da página */
+.properties-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 36px;
+}
+
+/* Botão de cadastro */
+#new-property {
+    background-color: var(--admin-accent);
+    color: #ffffff;
+    border-color: transparent;
+    white-space: nowrap;
+}
+
+#new-property:hover:not(:disabled) {
+    filter: brightness(0.92);
+}
+
+/* Pesquisa e filtros */
+.properties-toolbar {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.properties-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.properties-field label {
+    font-weight: 600;
+}
+
+.properties-field input,
+.properties-field select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+
+    background-color: var(--admin-surface);
+    color: var(--admin-text);
+
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+}
+
+/* Mensagens e contador */
+#properties-message {
+    margin: 0 0 16px;
+    color: var(--admin-text-secondary);
+}
+
+#properties-retry {
+    margin-bottom: 16px;
+}
+
+/* Listagem de imóveis */
+.properties-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Card administrativo de imóvel */
+.admin-property-card {
+    padding: 16px;
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+}
+
+.property-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+/* Miniatura do imóvel */
+.property-thumbnail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100px;
+    height: 80px;
+    flex-shrink: 0;
+
+    background-color: var(--admin-bg);
+    color: var(--admin-text-secondary);
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* Informações do imóvel */
+.property-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.property-card-title {
+    margin: 0 0 6px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.property-card-location {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--admin-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+/* Preços do imóvel */
+.property-card-prices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 8px;
+}
+
+.property-card-prices:empty {
+    display: none;
+}
+
+.property-card-prices p {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Cabeçalho das informações do imóvel */
+.property-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 6px;
+}
+
+.property-card-heading .property-card-title {
+    margin: 0;
+}
+
+/* Indicador de publicação */
+.property-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+.property-status[data-status="draft"] {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.property-status[data-status="published"] {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.property-status[data-status="hidden"] {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+.property-status[data-status="archived"] {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+/* Ações do card administrativo */
+.property-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.property-card-actions button {
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, opacity 0.2s;
+}
+
+/* Editar */
+.property-card-actions [data-action="edit"] {
+    background-color: #f3f4f6;
+    color: #374151;
+    border-color: #d1d5db;
+}
+
+/* Fotos */
+.property-card-actions [data-action="photos"] {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+/* Excluir */
+.property-card-actions [data-action="delete"] {
+    background-color: #b91c1c;
+    color: #ffffff;
+}
+
+/* Arquivar */
+.property-card-actions [data-action="archive"] {
+    background-color: #374151;
+    color: #ffffff;
+}
+
+/* Restaurar */
+.property-card-actions [data-action="restore"] {
+    background-color: #f0fdfa;
+    color: #0f766e;
+    border-color: #0f766e;
+}
+
+/* Publicar */
+.property-card-actions [data-action="publish"] {
+    background-color: #f0fdf4;
+    color: #15803d;
+    border-color: #15803d;
+}
+
+/* Retirar do site */
+.property-card-actions [data-action="hide"] {
+    background-color: #fff7ed;
+    color: #c2410c;
+    border-color: #c2410c;
+}
+
+/* Ações temporariamente indisponíveis */
+.property-card-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Botão para limpar os filtros da listagem. */
+.properties-filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.clear-filters-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #374151;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.clear-filters-button:hover {
+    background-color: #f3f4f6;
+}
+
+/* Responsividade */
+@media (max-width: 900px) {
+    .properties-toolbar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .properties-field:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .properties-heading {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .properties-toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .admin-property-card {
+        padding: 12px;
+    }
+
+    .property-card-header {
+        gap: 12px;
+    }
+
+    .property-thumbnail {
+        width: 80px;
+        height: 72px;
+    }
+
+    .property-card-title {
+        font-size: 1rem;
+    }
+
+    .property-card-header {
+        position: relative;
+        padding-top: 36px;
+    }
+
+    .property-card-heading {
+        display: block;
+    }
+
+    .property-status {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .property-card-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .property-card-actions button {
+        width: 100%;
+    }
+
+    .property-card-actions [data-action="publish"],
+    .property-card-actions [data-action="hide"] {
+        grid-column: 1 / -1;
+    }
+
+    .properties-filter-actions {
+        grid-column: auto;
+        align-self: end;
+    }
+
+    .clear-filters-button {
+        width: 100%;
+    }
+}

@@ -1,4 +1,3 @@
-
 import { showToast } from './components/toast.js';
 
 // Converte textos em HTML seguro.
@@ -15,4 +14,13 @@ export function handleError(error, message) {
     console.error(message, error);
 
     showToast(message, 'error', 6000);
+}
+
+// Normaliza textos para pesquisas sem distinção de acentos e maiúsculas.
+export function normalizeText(text) {
+    return String(text ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
 }

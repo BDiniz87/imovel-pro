@@ -1,0 +1,146 @@
+import { formatCurrency } from "../modules/formatters.js";
+
+// Rótulos dos tipos de imóveis.
+const propertyTypeLabels = {
+    casa: "Casa",
+    apartamento: "Apartamento",
+    terreno: "Terreno",
+    comercial: "Comercial"
+};
+
+// Rótulos das situações de publicação.
+const propertyStatusLabels = {
+    draft: "Rascunho",
+    published: "Publicado",
+    hidden: "Oculto",
+    archived: "Arquivado"
+};
+
+// Cria o card de um imóvel para a listagem administrativa.
+export function createAdminPropertyCard(property) {
+    const card = document.createElement("article");
+    card.classList.add("admin-property-card");
+
+    card.innerHTML = `
+        <div class="property-card-header">
+
+            <div class="property-thumbnail">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="32"
+                    height="32"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="m3 10 9-7 9 7"/>
+                    <path d="M5 9v12h14V9"/>
+                    <path d="M9 21v-8h6v8"/>
+                </svg>
+            </div>
+
+            <div class="property-card-info">
+                <div class="property-card-heading">
+                    <h2 class="property-card-title"></h2>
+                    <span class="property-status"></span>
+                </div>
+                <p class="property-card-location"></p>
+                <div class="property-card-prices"></div>
+            </div>
+
+        </div>
+
+        <div class="property-card-actions">
+
+            <button type="button" data-action="edit" disabled>
+                Editar
+            </button>
+
+            <button type="button" data-action="photos" disabled>
+                Fotos
+            </button>
+
+            <button type="button" data-action="delete" disabled>
+                Excluir
+            </button>
+
+            <button type="button" data-action="archive" disabled>
+                Arquivar
+            </button>
+
+            <button type="button" data-action="publish" disabled>
+                Publicar
+            </button>
+
+        </div>
+    `;
+
+    card.querySelector(".property-card-title").textContent =
+        property.title || "Imóvel sem título";
+
+    const location = property.location ?? {};
+    const typeLabel = propertyTypeLabels[property.type];
+
+    card.querySelector(".property-card-location").textContent =
+        [typeLabel, location.neighborhood, location.city, location.state]
+            .filter(Boolean)
+            .join(" · ") || "Informações não preenchidas";
+
+    // Exibe os preços conforme as finalidades do imóvel.
+    const pricesContainer = card.querySelector(".property-card-prices");
+    const purposes = property.purposes ?? [];
+
+    if (purposes.includes("venda")) {
+
+        const salePrice = document.createElement("p");
+
+        salePrice.textContent = property.salePriceOnRequest
+            ? "Venda: Sob consulta"
+            : `Venda: ${formatCurrency(property.salePrice)}`;
+
+        pricesContainer.appendChild(salePrice);
+    }
+
+    if (purposes.includes("aluguel")) {
+
+        const rentPrice = document.createElement("p");
+
+        rentPrice.textContent = property.rentPriceOnRequest
+            ? "Aluguel: Sob consulta"
+            : `Aluguel: ${formatCurrency(property.rentPrice)}`;
+
+        pricesContainer.appendChild(rentPrice);
+    }
+
+    // Identifica a situação de publicação do imóvel.
+    const statusBadge = card.querySelector(".property-status");
+
+    statusBadge.textContent =
+        propertyStatusLabels[property.status] ?? "Não informado";
+
+    statusBadge.dataset.status = property.status ?? "";
+
+    // Configura as ações conforme a situação do imóvel.
+    const archiveButton = card.querySelector('[data-action="archive"]');
+    const publishButton = card.querySelector('[data-action="publish"]');
+
+    if (property.status === "published") {
+
+        publishButton.textContent = "Retirar do site";
+        publishButton.dataset.action = "hide";
+
+    }
+
+    if (property.status === "archived") {
+
+        archiveButton.textContent = "Restaurar";
+        archiveButton.dataset.action = "restore";
+
+    }
+
+    return card;
+}

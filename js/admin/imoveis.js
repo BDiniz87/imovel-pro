@@ -1,0 +1,130 @@
+import { protectAdminPage } from "./authGuard.js";
+import { getProperties } from "../services/properties.js";
+import { handleError, normalizeText } from "../utils.js";
+import { createAdminPropertyCard } from "../components/adminPropertyCard.js";
+
+const propertiesMessage = document.getElementById("properties-message");
+const propertiesRetry = document.getElementById("properties-retry");
+const propertiesList = document.getElementById("properties-list");
+
+let properties = [];
+let propertiesLoaded = false;
+
+const propertySearch = document.getElementById("property-search");
+const propertyType = document.getElementById("property-type");
+const propertyPurpose = document.getElementById("property-purpose");
+const propertyStatus = document.getElementById("property-status");
+const clearFiltersButton = document.getElementById("clear-filters");
+
+// Renderiza os imóveis na listagem administrativa.
+function renderProperties(items) {
+    propertiesList.replaceChildren();
+
+    const fragment = document.createDocumentFragment();
+
+    items.forEach(property => {
+        const card = createAdminPropertyCard(property);
+        fragment.appendChild(card);
+    });
+
+    propertiesList.appendChild(fragment);
+}
+
+// Aplica os filtros da listagem administrativa.
+function applyFilters() {
+
+    if (!propertiesLoaded) return;
+
+    const search = normalizeText(propertySearch.value);
+    const type = propertyType.value;
+    const purpose = propertyPurpose.value;
+    const status = propertyStatus.value;
+
+    const filteredProperties = properties.filter(property => {
+        const matchesType = type === "todos" || property.type === type;
+        const matchesPurpose = purpose === "todos" || (property.purposes ?? []).includes(purpose);
+        const matchesStatus =
+            status === "todos" ||
+            (status === "active" && property.status !== "archived") ||
+            property.status === status;
+
+        const title = normalizeText(property.title);
+        const neighborhood = normalizeText(property.location?.neighborhood);
+        const city = normalizeText(property.location?.city);
+
+        const matchesSearch = !search || title.includes(search) || neighborhood.includes(search) || city.includes(search);
+
+        return matchesType && matchesPurpose && matchesStatus && matchesSearch;
+    });
+
+    // Atualiza a listagem com os imóveis filtrados.
+    renderProperties(filteredProperties);
+
+    // Atualiza a mensagem de resultados.
+    if (filteredProperties.length === 0) {
+        propertiesMessage.textContent = properties.length === 0
+            ? "Nenhum imóvel cadastrado."
+            : "Nenhum imóvel corresponde aos filtros.";
+    } else {
+        const count = filteredProperties.length;
+
+        propertiesMessage.textContent = count === 1
+            ? "1 imóvel encontrado."
+            : `${count} imóveis encontrados.`;
+    }
+
+}
+
+// Restaura os valores iniciais dos filtros.
+function clearFilters() {
+
+    propertySearch.value = "";
+    propertyType.value = "todos";
+    propertyPurpose.value = "todos";
+    propertyStatus.value = "active";
+
+    applyFilters();
+}
+
+// Consulta os imóveis cadastrados no Firestore.
+async function loadProperties() {
+    propertiesLoaded = false;
+
+    propertiesMessage.textContent = "Carregando imóveis...";
+    propertiesRetry.hidden = true;
+    propertiesList.replaceChildren();
+
+    try {
+        properties = await getProperties();
+
+        propertiesLoaded = true;
+
+        applyFilters();
+
+    } catch (error) {
+        properties = [];
+        propertiesLoaded = false;
+
+        propertiesMessage.textContent =
+            "Não foi possível carregar os imóveis.";
+
+        propertiesRetry.hidden = false;
+
+        handleError(error, "Erro ao carregar os imóveis.");
+    }
+}
+
+// Atualiza a listagem quando os filtros são alterados.
+propertySearch.addEventListener("input", applyFilters);
+propertyType.addEventListener("change", applyFilters);
+propertyPurpose.addEventListener("change", applyFilters);
+propertyStatus.addEventListener("change", applyFilters);
+clearFiltersButton.addEventListener("click", clearFilters);
+
+// Permite repetir a consulta em caso de falha.
+propertiesRetry.addEventListener("click", loadProperties);
+
+// Inicializa a página após verificar a autorização.
+protectAdminPage(() => {
+    void loadProperties();
+});

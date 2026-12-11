@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Gerenciar Imóveis | ImóvelPro</title>
+
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+
+    <link rel="stylesheet" href="../css/admin/admin.css">
+    <link rel="stylesheet" href="../css/admin/imoveis.css">
+    <link rel="stylesheet" href="../css/components/modal.css">
+    <link rel="stylesheet" href="../css/components/toast.css">
+</head>
+<body>
+    <div id="loading" class="loading" role="status">
+        Verificando acesso...
+    </div>
+
+    <div id="admin-content" hidden>
+
+        <header class="admin-header">
+            <p class="admin-brand">Imóvel<span>Pro</span></p>
+
+            <a href="./painel.html" class="admin-button">
+                Voltar ao painel
+            </a>
+        </header>
+
+        <main class="admin-main">
+
+            <div class="properties-heading">
+                <div>
+                    <h1>Gerenciar imóveis</h1>
+
+                    <p class="admin-description">
+                        Consulte e gerencie seus anúncios.
+                    </p>
+                </div>
+
+                <button
+                    id="new-property"
+                    class="admin-button"
+                    type="button"
+                    disabled
+                >
+                    + Cadastrar imóvel
+                </button>
+            </div>
+
+            <!-- Pesquisa e filtros -->
+            <div class="properties-toolbar">
+
+                <div class="properties-field">
+                    <label for="property-search">
+                        Pesquisar imóvel
+                    </label>
+
+                    <input
+                        type="search"
+                        id="property-search"
+                        placeholder="Título, bairro ou cidade"
+                    >
+                </div>
+
+                <div class="properties-field">
+                    <label for="property-type">Tipo</label>
+
+                    <select id="property-type">
+                        <option value="todos">Todos</option>
+                        <option value="casa">Casas</option>
+                        <option value="apartamento">Apartamentos</option>
+                        <option value="terreno">Terrenos</option>
+                        <option value="comercial">Comerciais</option>
+                    </select>
+                </div>
+
+                <div class="properties-field">
+                    <label for="property-purpose">
+                        Finalidade
+                    </label>
+
+                    <select id="property-purpose">
+                        <option value="todos">Todas</option>
+                        <option value="venda">Venda</option>
+                        <option value="aluguel">Aluguel</option>
+                    </select>
+                </div>
+
+                <div class="properties-field">
+                    <label for="property-status">
+                        Situação
+                    </label>
+
+                   <select id="property-status">
+                        <option value="active" selected>Em carteira</option>
+                        <option value="todos">Todas</option>
+                        <option value="published">Publicados</option>
+                        <option value="draft">Rascunhos</option>
+                        <option value="hidden">Ocultos</option>
+                        <option value="archived">Arquivados</option>
+                    </select>
+                </div>
+
+                <div class="properties-filter-actions">
+                    <button
+                        id="clear-filters"
+                        class="clear-filters-button"
+                        type="button"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M3 12a9 9 0 1 0 9-9
+                                    9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                        </svg>
+
+                        Limpar filtros
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Mensagens e contador de resultados -->
+            <p id="properties-message" role="status" aria-live="polite">
+                Carregando imóveis...
+            </p>
+
+            <button
+                id="properties-retry"
+                class="admin-button"
+                type="button"
+                hidden
+            >
+                Tentar novamente
+            </button>
+
+            <!-- Listagem dinâmica dos imóveis -->
+            <div id="properties-list" class="properties-list"></div>
+
+        </main>
+    </div>
+
+    <script type="module" src="../js/admin/imoveis.js"></script>
+</body>
+</html>
