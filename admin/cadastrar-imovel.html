@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Cadastrar Imóvel | ImóvelPro</title>
+
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+
+    <link rel="stylesheet" href="../css/admin/admin.css">
+    <link rel="stylesheet" href="../css/admin/formulario.css">
+    <link rel="stylesheet" href="../css/components/modal.css">
+    <link rel="stylesheet" href="../css/components/toast.css">
+</head>
+<body>
+
+    <div id="loading" class="loading" role="status">
+        Verificando acesso...
+    </div>
+
+    <div id="admin-content" hidden>
+
+        <header class="admin-header">
+            <p class="admin-brand">Imóvel<span>Pro</span></p>
+
+            <a href="./imoveis.html" class="admin-button">
+                Voltar aos imóveis
+            </a>
+        </header>
+
+        <main class="admin-main">
+
+            <div class="form-heading">
+                <h1 id="form-title">Cadastrar imóvel</h1>
+
+                <p class="admin-description" id="form-description">
+                    Preencha os dados do imóvel.
+                </p>
+            </div>
+
+            <form id="property-form">
+
+                <!-- Identificação -->
+                <section class="form-section">
+                    <h2>Identificação</h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-field form-field-full">
+                            <label for="title">Título *</label>
+
+                            <input
+                                type="text"
+                                id="title"
+                                name="title"
+                                maxlength="150"
+                                placeholder="Ex.: Casa com piscina"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-field">
+                            <label for="type">Tipo de imóvel</label>
+
+                            <select id="type" name="type">
+                                <option value="">Selecione</option>
+                                <option value="casa">Casa</option>
+                                <option value="apartamento">Apartamento</option>
+                                <option value="terreno">Terreno</option>
+                                <option value="comercial">Comercial</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field" id="subtype-field" hidden>
+                            <label for="subtype">Subtipo comercial</label>
+
+                            <select id="subtype" name="subtype">
+                                <option value="">Selecione</option>
+                                <option value="sala">Sala</option>
+                                <option value="loja">Loja</option>
+                                <option value="galpao">Galpão</option>
+                                <option value="predio">Prédio</option>
+                                <option value="outros">Outros</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Finalidade e valores -->
+                <section class="form-section">
+                    <h2>Finalidade e valores</h2>
+
+                    <fieldset class="form-options">
+                        <legend>Finalidade do imóvel</legend>
+
+                        <label class="form-checkbox">
+                            <input type="checkbox" id="purpose-sale" value="venda">
+                            Venda
+                        </label>
+
+                        <label class="form-checkbox">
+                            <input type="checkbox" id="purpose-rent" value="aluguel">
+                            Aluguel
+                        </label>
+                    </fieldset>
+
+                    <!-- Venda -->
+                    <div class="form-subsection" id="sale-fields" hidden>
+                        <h3>Venda</h3>
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+                                <label for="sale-price">Valor de venda (R$)</label>
+
+                                <input
+                                    type="text"
+                                    id="sale-price"
+                                    inputmode="decimal"
+                                    placeholder="0,00"
+                                >
+
+                                <label class="form-checkbox">
+                                    <input type="checkbox" id="sale-price-on-request">
+                                    Preço sob consulta
+                                </label>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="sale-status">Situação da venda</label>
+
+                                <select id="sale-status">
+                                    <option value="available">Disponível</option>
+                                    <option value="reserved">Reservado</option>
+                                    <option value="sold">Vendido</option>
+                                </select>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Aluguel -->
+                    <div class="form-subsection" id="rent-fields" hidden>
+                        <h3>Aluguel</h3>
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+                                <label for="rent-price">Valor mensal (R$)</label>
+
+                                <input
+                                    type="text"
+                                    id="rent-price"
+                                    inputmode="decimal"
+                                    placeholder="0,00"
+                                >
+
+                                <label class="form-checkbox">
+                                    <input type="checkbox" id="rent-price-on-request">
+                                    Preço sob consulta
+                                </label>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="rent-status">Situação do aluguel</label>
+
+                                <select id="rent-status">
+                                    <option value="available">Disponível</option>
+                                    <option value="reserved">Reservado</option>
+                                    <option value="rented">Alugado</option>
+                                </select>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- Características -->
+                <section class="form-section" id="characteristics-section" hidden>
+
+                    <h2>Características</h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-field" id="bedrooms-field" hidden>
+                            <label for="bedrooms">Quartos</label>
+                            <input type="number" id="bedrooms" min="0" step="1">
+                        </div>
+
+                        <div class="form-field" id="suites-field" hidden>
+                            <label for="suites">Suítes</label>
+                            <input type="number" id="suites" min="0" step="1">
+                        </div>
+
+                        <div class="form-field" id="bathrooms-field" hidden>
+                            <label for="bathrooms">Banheiros</label>
+                            <input type="number" id="bathrooms" min="0" step="1">
+                        </div>
+
+                        <div class="form-field" id="half-bathrooms-field" hidden>
+                            <label for="half-bathrooms">Lavabos</label>
+                            <input type="number" id="half-bathrooms" min="0" step="1">
+                        </div>
+
+                        <div class="form-field" id="parking-spaces-field" hidden>
+                            <label for="parking-spaces">Vagas de garagem</label>
+                            <input type="number" id="parking-spaces" min="0" step="1">
+                        </div>
+
+                        <div class="form-field" id="rooms-field" hidden>
+                            <label for="rooms">Salas</label>
+                            <input type="number" id="rooms" min="0" step="1">
+                        </div>
+
+                        <div class="form-field" id="floor-field" hidden>
+                            <label for="floor">Andar</label>
+                            <input type="number" id="floor" step="1">
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Áreas -->
+                <section class="form-section" id="areas-section" hidden>
+
+                    <h2>Áreas</h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-field" id="land-area-field" hidden>
+                            <label for="land-area">Área do terreno (m²)</label>
+
+                            <input
+                                type="number"
+                                id="land-area"
+                                min="0"
+                                step="0.01"
+                                placeholder="Ex.: 300"
+                            >
+                        </div>
+
+                        <div class="form-field" id="built-area-field" hidden>
+                            <label for="built-area">Área construída (m²)</label>
+
+                            <input
+                                type="number"
+                                id="built-area"
+                                min="0"
+                                step="0.01"
+                                placeholder="Ex.: 180"
+                            >
+                        </div>
+
+                        <div class="form-field" id="private-area-field" hidden>
+                            <label for="private-area">Área privativa (m²)</label>
+
+                            <input
+                                type="number"
+                                id="private-area"
+                                min="0"
+                                step="0.01"
+                                placeholder="Ex.: 85"
+                            >
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Localização -->
+                <section class="form-section">
+
+                    <h2>Localização</h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-field form-field-full">
+                            <label for="zip-code">CEP</label>
+
+                            <div class="form-inline">
+                                <input
+                                    type="text"
+                                    id="zip-code"
+                                    inputmode="numeric"
+                                    maxlength="9"
+                                    placeholder="00000-000"
+                                >
+
+                                <button
+                                    type="button"
+                                    id="search-cep"
+                                    class="form-secondary-button"
+                                >
+                                    Consultar CEP
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="state">Estado</label>
+
+                            <select id="state">
+                                <option value="">Selecione</option>
+                                <option value="AC">Acre</option>
+                                <option value="AL">Alagoas</option>
+                                <option value="AP">Amapá</option>
+                                <option value="AM">Amazonas</option>
+                                <option value="BA">Bahia</option>
+                                <option value="CE">Ceará</option>
+                                <option value="DF">Distrito Federal</option>
+                                <option value="ES">Espírito Santo</option>
+                                <option value="GO">Goiás</option>
+                                <option value="MA">Maranhão</option>
+                                <option value="MT">Mato Grosso</option>
+                                <option value="MS">Mato Grosso do Sul</option>
+                                <option value="MG">Minas Gerais</option>
+                                <option value="PA">Pará</option>
+                                <option value="PB">Paraíba</option>
+                                <option value="PR">Paraná</option>
+                                <option value="PE">Pernambuco</option>
+                                <option value="PI">Piauí</option>
+                                <option value="RJ">Rio de Janeiro</option>
+                                <option value="RN">Rio Grande do Norte</option>
+                                <option value="RS">Rio Grande do Sul</option>
+                                <option value="RO">Rondônia</option>
+                                <option value="RR">Roraima</option>
+                                <option value="SC">Santa Catarina</option>
+                                <option value="SP">São Paulo</option>
+                                <option value="SE">Sergipe</option>
+                                <option value="TO">Tocantins</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="city">Cidade</label>
+                            <input type="text" id="city" maxlength="100">
+                        </div>
+
+                        <div class="form-field form-field-full">
+                            <label for="neighborhood">Bairro</label>
+                            <input type="text" id="neighborhood" maxlength="100">
+                        </div>
+
+                        <div class="form-field form-field-full">
+                            <label for="street">Logradouro</label>
+                            <input type="text" id="street" maxlength="150">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="number">Número</label>
+                            <input type="text" id="number" maxlength="20">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="complement">Complemento</label>
+                            <input type="text" id="complement" maxlength="100">
+                        </div>
+
+                        <div class="form-field form-field-full">
+                            <label for="location-visibility">
+                                Visibilidade do endereço no site
+                            </label>
+
+                            <select id="location-visibility">
+                                <option value="neighborhood">
+                                    Apenas bairro e cidade
+                                </option>
+
+                                <option value="full">
+                                    Endereço completo
+                                </option>
+
+                                <option value="hidden">
+                                    Ocultar localização
+                                </option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Custos adicionais -->
+                <section class="form-section">
+
+                    <h2>Custos adicionais</h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-field form-field-full">
+                            <label for="condominium-fee">
+                                Condomínio mensal (R$)
+                            </label>
+
+                            <input
+                                type="text"
+                                id="condominium-fee"
+                                inputmode="decimal"
+                                placeholder="0,00"
+                            >
+                        </div>
+
+                        <div class="form-field">
+                            <label for="iptu-amount">Valor do IPTU (R$)</label>
+
+                            <input
+                                type="text"
+                                id="iptu-amount"
+                                inputmode="decimal"
+                                placeholder="0,00"
+                            >
+                        </div>
+
+                        <div class="form-field">
+                            <label for="iptu-frequency">
+                                Periodicidade do IPTU
+                            </label>
+
+                            <select id="iptu-frequency">
+                                <option value="">Selecione</option>
+                                <option value="monthly">Mensal</option>
+                                <option value="annual">Anual</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Comodidades e diferenciais -->
+                <section class="form-section">
+
+                    <h2>Comodidades e diferenciais</h2>
+
+                    <!-- Comodidades do imóvel -->
+                    <fieldset
+                        class="feature-group"
+                        id="property-features-group"
+                        hidden
+                    >
+                        <legend>Comodidades do imóvel</legend>
+
+                        <div
+                            class="feature-grid"
+                            id="property-features"
+                        ></div>
+                    </fieldset>
+
+                    <!-- Infraestrutura do condomínio -->
+                    <fieldset
+                        class="feature-group"
+                        id="condominium-features-group"
+                        hidden
+                    >
+
+                        <legend>Infraestrutura do condomínio</legend>
+
+                        <div
+                            class="feature-grid"
+                            id="condominium-features"
+                        ></div>
+
+                    </fieldset>
+
+                    <!-- Diferenciais personalizados -->
+                    <div class="form-subsection">
+
+                        <h3>Diferenciais personalizados</h3>
+
+                        <div class="form-field">
+
+                            <label for="custom-feature">
+                                Novo diferencial
+                            </label>
+
+                            <div class="form-inline">
+
+                                <input
+                                    type="text"
+                                    id="custom-feature"
+                                    maxlength="100"
+                                    placeholder="Ex.: Vista para área verde"
+                                >
+
+                                <button
+                                    type="button"
+                                    id="add-custom-feature"
+                                    class="form-secondary-button"
+                                >
+                                    Adicionar
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div
+                            class="custom-feature-list"
+                            id="custom-feature-list"
+                        ></div>
+
+                    </div>
+
+                </section>
+
+                <!-- Descrição do imóvel -->
+                <section class="form-section">
+
+                    <h2>Descrição do imóvel</h2>
+
+                    <div class="form-field">
+
+                        <label for="description">Descrição</label>
+
+                        <textarea
+                            id="description"
+                            rows="6"
+                            maxlength="5000"
+                            placeholder="Descreva o imóvel, seus diferenciais, localização e demais informações relevantes."
+                        ></textarea>
+
+                        <span
+                            class="character-counter"
+                            id="description-counter"
+                        >
+                            0 / 5.000 caracteres
+                        </span>
+
+                    </div>
+
+                </section>
+
+                <!-- Destaque no site -->
+                <section class="form-section">
+
+                    <h2>Destaque no site</h2>
+
+                    <label class="form-checkbox">
+
+                        <input type="checkbox" id="featured">
+
+                        Exibir imóvel em destaque na página inicial
+
+                    </label>
+
+                    <p class="form-help">
+                        O imóvel deverá estar publicado para aparecer na página inicial.
+                    </p>
+
+                </section>
+
+                <div class="form-actions">
+                    <a href="./imoveis.html" class="admin-button">
+                        Cancelar
+                    </a>
+
+                    <button
+                        id="save-button"
+                        type="submit"
+                        class="form-primary-button"
+                        disabled
+                    >
+                        Salvar
+                    </button>
+                </div>
+
+            </form>
+
+        </main>
+    </div>
+
+    <script type="module" src="../js/admin/cadastrar-imovel.js"></script>
+
+</body>
+</html>
