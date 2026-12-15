@@ -10,13 +10,30 @@ import {
     condominiumFeatures
 } from "../data/featureCatalog.js";
 
+import {
+    normalizeIdentification,
+    normalizePurposes,
+    normalizeCharacteristics,
+    normalizeAreas,
+    normalizeLocation,
+    normalizeCosts,
+    normalizeFeatures
+} from "../modules/propertyForm.js";
+
+// Formulário
+const propertyForm = document.getElementById("property-form");
+const saveButton = document.getElementById("save-button");
+
 // Identificação do imóvel
 const propertyType = document.getElementById("type");
 const subtypeField = document.getElementById("subtype-field");
+const propertyTitle = document.getElementById("title");
 
 // Finalidades
 const purposeSale = document.getElementById("purpose-sale");
 const purposeRent = document.getElementById("purpose-rent");
+const saleStatus = document.getElementById("sale-status");
+const rentStatus = document.getElementById("rent-status");
 
 // Seções de valores
 const saleFields = document.getElementById("sale-fields");
@@ -91,6 +108,10 @@ const state = document.getElementById("state");
 const city = document.getElementById("city");
 const neighborhood = document.getElementById("neighborhood");
 const street = document.getElementById("street");
+
+const number = document.getElementById("number");
+const complement = document.getElementById("complement");
+const locationVisibility = document.getElementById("location-visibility");
 
 // Custos adicionais
 const condominiumFee = document.getElementById("condominium-fee");
@@ -447,6 +468,119 @@ function updateDescriptionCounter() {
 
 }
 
+// Coleta o valor de um campo aplicável ao imóvel.
+function getApplicableValue(id) {
+
+    const input = document.getElementById(id);
+
+    return input.disabled ? "" : input.value;
+
+}
+
+// Coleta os dados preenchidos no formulário.
+function collectPropertyData() {
+
+    const identification = normalizeIdentification({
+
+        title: propertyTitle.value,
+        description: description.value,
+        type: propertyType.value,
+        subtype: propertySubtype.value,
+        featured: featured.checked
+
+    });
+
+    const commercialData = normalizePurposes({
+
+        sale: purposeSale.checked,
+        rent: purposeRent.checked,
+
+        salePrice: salePrice.value,
+        rentPrice: rentPrice.value,
+
+        salePriceOnRequest: salePriceOnRequest.checked,
+        rentPriceOnRequest: rentPriceOnRequest.checked,
+
+        saleStatus: saleStatus.value,
+        rentStatus: rentStatus.value
+
+    });
+
+    const characteristics = normalizeCharacteristics({
+
+        bedrooms: getApplicableValue("bedrooms"),
+
+        suites: getApplicableValue("suites"),
+
+        bathrooms: getApplicableValue("bathrooms"),
+
+        halfBathrooms: getApplicableValue("half-bathrooms"),
+
+        parkingSpaces: getApplicableValue("parking-spaces"),
+
+        rooms: getApplicableValue("rooms"),
+
+        floor: getApplicableValue("floor")
+
+    });
+
+    const areas = normalizeAreas({
+
+        landArea: getApplicableValue("land-area"),
+
+        builtArea: getApplicableValue("built-area"),
+
+        privateArea: getApplicableValue("private-area")
+
+    });
+
+    const location = normalizeLocation({
+
+        city: city.value,
+        state: state.value,
+        neighborhood: neighborhood.value,
+        street: street.value,
+        number: number.value,
+        complement: complement.value,
+        zipCode: zipCode.value,
+        visibility: locationVisibility.value
+
+    });
+
+    const costs = normalizeCosts({
+
+        condominiumFee: condominiumFee.value,
+        iptuAmount: iptuAmount.value,
+        iptuFrequency: iptuFrequency.value
+
+    });
+
+    const features = normalizeFeatures({
+
+        type: identification.type,
+
+        property: selectedPropertyFeatures,
+
+        condominium: selectedCondominiumFeatures,
+
+        custom: customFeatures
+
+    });
+
+    return {
+
+        ...identification,
+        ...commercialData,
+        characteristics,
+        areas,
+        location,
+        costs,
+        features
+
+    };
+
+}
+
 // Eventos
 propertyType.addEventListener("change", updateTypeFields);
 
@@ -527,6 +661,17 @@ description.addEventListener(
     updateDescriptionCounter
 );
 
+// Teste temporário da coleta de dados.
+propertyForm.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const property = collectPropertyData();
+
+    console.log(property);
+
+});
+
 // Inicialização da página
 protectAdminPage(() => {
 
@@ -542,5 +687,5 @@ protectAdminPage(() => {
     );
     renderCustomFeatures();
     updateDescriptionCounter();
-
+    saveButton.disabled = false;
 });
