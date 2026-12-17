@@ -3,6 +3,41 @@
     margin-bottom: 24px;
 }
 
+/* Resumo dos erros de validação */
+.form-errors {
+    margin-bottom: 20px;
+    padding: 20px;
+    color: var(--admin-danger);
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--admin-radius);
+    scroll-margin-top: 24px;
+    overflow-wrap: anywhere;
+}
+
+.form-errors:focus {
+    outline: 2px solid var(--admin-danger);
+    outline-offset: 3px;
+}
+
+.form-errors h2 {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+}
+
+.form-errors p {
+    margin: 0 0 8px;
+}
+
+.form-errors ul {
+    margin: 0;
+    padding-inline-start: 22px;
+}
+
+.form-errors li + li {
+    margin-top: 6px;
+}
+
 /* Seções do formulário */
 .form-section {
     padding: 24px;
@@ -257,6 +292,7 @@
 
 /* Responsividade */
 @media (max-width: 600px) {
+    .form-errors,
     .form-section {
         padding: 16px;
     }
@@ -275,4 +311,3 @@
         gap: 12px;
     }
 }
-

@@ -5,6 +5,7 @@ import {
 } from "../modules/masks.js";
 import { getAddressByCep } from "../services/cep.js";
 import { showToast } from "../components/toast.js";
+import { showFormErrors, clearFormErrors } from "../components/formErrors.js";
 import {
     getPropertyFeatures,
     condominiumFeatures
@@ -19,10 +20,13 @@ import {
     normalizeCosts,
     normalizeFeatures
 } from "../modules/propertyForm.js";
+import { validateDraft } from "../modules/propertyValidator.js";
 
 // Formulário
 const propertyForm = document.getElementById("property-form");
 const saveButton = document.getElementById("save-button");
+const formErrors = document.getElementById("form-errors");
+const formErrorsList = document.getElementById("form-errors-list");
 
 // Identificação do imóvel
 const propertyType = document.getElementById("type");
@@ -661,14 +665,41 @@ description.addEventListener(
     updateDescriptionCounter
 );
 
-// Teste temporário da coleta de dados.
-propertyForm.addEventListener("submit", event => {
+// O navegador bloqueia o submit quando um campo viola uma restrição nativa.
+propertyForm.addEventListener("invalid", () => {
+    clearFormErrors(formErrors, formErrorsList);
+}, true);
+
+propertyForm.addEventListener("submit", (event) => {
 
     event.preventDefault();
 
     const property = collectPropertyData();
 
-    console.log(property);
+    const errors = validateDraft(property);
+
+    if (errors.length > 0) {
+
+        showFormErrors(formErrors, formErrorsList, errors);
+
+        console.warn("Erros de validação:", errors);
+
+        showToast(
+            "Corrija os dados informados antes de salvar.",
+            "warning"
+        );
+
+        return;
+    }
+
+    clearFormErrors(formErrors, formErrorsList);
+
+    console.log("Imóvel validado:", property);
+
+    showToast(
+        "Dados do imóvel validados com sucesso.",
+        "success"
+    );
 
 });
 
