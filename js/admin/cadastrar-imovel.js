@@ -21,6 +21,7 @@ import {
     normalizeFeatures
 } from "../modules/propertyForm.js";
 import { validateDraft } from "../modules/propertyValidator.js";
+import { createProperty } from "../services/properties.js";
 
 // Formulário
 const propertyForm = document.getElementById("property-form");
@@ -670,13 +671,21 @@ propertyForm.addEventListener("invalid", () => {
     clearFormErrors(formErrors, formErrorsList);
 }, true);
 
-propertyForm.addEventListener("submit", (event) => {
+let isSaving = false;
+
+propertyForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
+
+    if (isSaving || saveButton.disabled) return;
 
     const property = collectPropertyData();
 
     const errors = validateDraft(property);
+
+    if (customFeatureInput.value.trim()) {
+        errors.push("Adicione ou limpe o diferencial personalizado ainda não incluído.");
+    }
 
     if (errors.length > 0) {
 
@@ -694,12 +703,31 @@ propertyForm.addEventListener("submit", (event) => {
 
     clearFormErrors(formErrors, formErrorsList);
 
-    console.log("Imóvel validado:", property);
+    isSaving = true;
+    saveButton.disabled = true;
+    saveButton.textContent = "Salvando...";
+    propertyForm.inert = true;
 
-    showToast(
-        "Dados do imóvel validados com sucesso.",
-        "success"
-    );
+    try {
+        const propertyId = await createProperty(property);
+        console.info("Rascunho criado:", propertyId);
+    } catch (error) {
+        console.error("Erro ao salvar imóvel:", error);
+        showToast(
+            error.code === "permission-denied"
+                ? "Não foi possível salvar: acesso negado ou dados recusados pelo banco."
+                : "Não foi possível confirmar o salvamento. Confira a listagem antes de tentar novamente.",
+            "error"
+        );
+        isSaving = false;
+        propertyForm.inert = false;
+        saveButton.disabled = false;
+        saveButton.textContent = "Salvar";
+        return;
+    }
+
+    // Destino provisório até a implementação da página de fotografias.
+    window.location.replace("./imoveis.html");
 
 });
 

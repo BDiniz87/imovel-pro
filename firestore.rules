@@ -3,40 +3,50 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Verifica se o usuário está autenticado.
-    function isAuthenticated() {
-      return request.auth != null;
-    }
-
-    // Verifica se o usuário é um administrador ativo.
     function isAdmin() {
-      return isAuthenticated()
+      return request.auth != null
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
-        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "admin";
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Autorizações administrativas.
-    match /admins/{uid} {
-      allow get: if isAuthenticated()
-        && request.auth.uid == uid;
+    // Estrutura básica e metadados. Regras de negócio ficam no validador.
+    function validDraftCreation(d) {
+      return d.keys().hasAll(['title', 'description', 'type', 'subtype', 'purposes',
+          'salePrice', 'rentPrice', 'salePriceOnRequest', 'rentPriceOnRequest',
+          'saleStatus', 'rentStatus', 'status', 'featured', 'characteristics',
+          'areas', 'location', 'costs', 'features', 'photos', 'createdAt',
+          'updatedAt', 'publishedAt', 'createdBy', 'updatedBy'])
+        && d.keys().size() == 24
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 150
+        && d.description is string && d.description.size() <= 5000
+        && d.featured is bool
+        && d.purposes is list
+        && d.salePriceOnRequest is bool && d.rentPriceOnRequest is bool
+        && d.characteristics is map && d.areas is map
+        && d.location is map && d.costs is map && d.features is map
+        && d.status == 'draft'
+        && d.photos is map && d.photos.keys().hasOnly(['images', 'coverImage'])
+        && d.photos.images is list && d.photos.images.size() == 0
+        && d.photos.coverImage == null
+        && d.createdAt == request.time && d.updatedAt == request.time
+        && d.publishedAt == null
+        && d.createdBy == request.auth.uid && d.updatedBy == request.auth.uid;
+    }
 
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
       allow list, write: if false;
     }
 
-    // Cadastro privado dos imóveis.
     match /properties/{propertyId} {
       allow read: if isAdmin();
-      allow write: if false;
+      allow create: if isAdmin() && validDraftCreation(request.resource.data);
+      allow update, delete: if false;
     }
 
-    // Catálogo público.
+    // A publicação será implementada pelo backend, em etapa própria.
     match /publicProperties/{propertyId} {
-      allow read, write: if false;
-    }
-
-    // Bloqueia qualquer acesso não previsto.
-    match /{document=**} {
       allow read, write: if false;
     }
   }

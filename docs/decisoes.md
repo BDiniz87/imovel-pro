@@ -311,3 +311,18 @@ Os scripts administrativos não deverão integrar os arquivos publicados na hosp
 - Exigir a restauração de imóveis arquivados antes de permitir sua publicação.
 - Validação das regras de publicação e sincronização com a coleção pública.
 - Remoção dos registros fictícios antes da disponibilização comercial.
+
+## 17/12/2026 — Cadastro de imóveis e simplificação das regras de segurança
+
+- Cadastro de rascunhos integrado ao Firestore, com IDs automáticos e metadados de auditoria.
+- Priorizar regras de segurança simples, seguindo a abordagem do Automóveis do Chiquinho.
+- Concentrar nas regras do Firestore a autorização, a integridade estrutural básica, a proteção dos metadados e o controle das operações permitidas.
+- Manter as validações de negócio no formulário e, nas operações críticas, no backend, evitando duplicação desnecessária.
+- A exatidão das informações imobiliárias cadastradas é responsabilidade do corretor.
+- Configurado o Firebase Emulator Suite para Firestore e Storage.
+- Testes automatizados: 147 de validação e 10 de segurança aprovados.
+- Priorizar implementações em blocos maiores e reaproveitar soluções já validadas em outros projetos.
+- Após o cadastro, redirecionar para a página de fotografias. A publicação será realizada pela listagem administrativa.
+- Temporariamente, o cadastro redireciona para a listagem.
+- Implementar toast de sucesso na página de destino, utilizando sessionStorage.
+- Revisar a segurança das novas operações conforme forem implementadas.
