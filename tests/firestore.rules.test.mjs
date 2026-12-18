@@ -88,9 +88,104 @@ test('Estrutura principal inválida é negada', async () => {
     await assertFails(save(admin, 'bad-map', { ...draft(), location: 'endereço' }));
     await assertFails(save(admin, 'extra-key', { ...draft(), extra: true }));
 });
-test('Edição e exclusão ainda bloqueadas', async () => {
-    await assertFails(updateDoc(doc(admin, 'properties', 'simple'), { title: 'Outro' }));
-    await assertFails(deleteDoc(doc(admin, 'properties', 'simple')));
+test('Administrador pode editar um rascunho', async () => {
+
+    await assertSucceeds(
+        updateDoc(doc(admin, 'properties', 'simple'), {
+            title: 'Imóvel atualizado',
+            updatedAt: serverTimestamp(),
+            updatedBy: 'admin'
+        })
+    );
+});
+
+test('Edição sem autorização é negada', async () => {
+
+    for (const db of [anonymous, visitor, inactive]) {
+
+        await assertFails(
+            updateDoc(doc(db, 'properties', 'simple'), {
+                title: 'Alteração indevida',
+                updatedAt: serverTimestamp(),
+                updatedBy: 'admin'
+            })
+        );
+    }
+});
+
+test('Campos protegidos não podem ser alterados', async () => {
+
+    const changes = [
+        { status: 'published' },
+        { createdBy: 'other' },
+        { createdAt: new Date(0) },
+        { publishedAt: serverTimestamp() },
+        { photos: { images: [], coverImage: 'indevida' } },
+        { updatedBy: 'other' },
+        { updatedAt: new Date(0) },
+        { extra: true }
+    ];
+
+    for (const change of changes) {
+
+        await assertFails(
+            updateDoc(doc(admin, 'properties', 'simple'), {
+                updatedAt: serverTimestamp(),
+                updatedBy: 'admin',
+                ...change
+            })
+        );
+    }
+});
+
+test('Imóveis ocultos podem ser editados', async () => {
+
+    await env.withSecurityRulesDisabled(async context => {
+
+        await setDoc(
+            doc(context.firestore(), 'properties', 'hidden'),
+            { ...completeDraft(), status: 'hidden' }
+        );
+    });
+
+    await assertSucceeds(
+        updateDoc(doc(admin, 'properties', 'hidden'), {
+            title: 'Imóvel oculto atualizado',
+            updatedAt: serverTimestamp(),
+            updatedBy: 'admin'
+        })
+    );
+});
+
+test('Imóveis publicados e arquivados não podem ser editados diretamente', async () => {
+
+    for (const status of ['published', 'archived']) {
+
+        const id = `protected-${status}`;
+
+        await env.withSecurityRulesDisabled(async context => {
+
+            await setDoc(
+                doc(context.firestore(), 'properties', id),
+                { ...completeDraft(), status }
+            );
+        });
+
+        await assertFails(
+            updateDoc(doc(admin, 'properties', id), {
+                title: 'Alteração indevida',
+                updatedAt: serverTimestamp(),
+                updatedBy: 'admin'
+            })
+        );
+    }
+});
+
+test('Exclusão direta continua bloqueada', async () => {
+
+    await assertFails(
+        deleteDoc(doc(admin, 'properties', 'simple'))
+    );
 });
 test('Coleção pública e permissões não podem ser alteradas pelo cliente', async () => {
     await assertFails(setDoc(doc(admin, 'publicProperties', 'simple'), { title: 'Teste' }));

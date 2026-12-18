@@ -128,6 +128,19 @@ export function createAdminPropertyCard(property) {
     const archiveButton = card.querySelector('[data-action="archive"]');
     const publishButton = card.querySelector('[data-action="publish"]');
 
+    const editButton = card.querySelector('[data-action="edit"]');
+
+    editButton.disabled = !["draft", "hidden"].includes(
+        property.status
+    );
+
+    editButton.addEventListener("click", () => {
+
+        window.location.href =
+            `./cadastrar-imovel.html?id=${encodeURIComponent(property.id)}`;
+
+    });
+
     if (property.status === "published") {
 
         publishButton.textContent = "Retirar do site";

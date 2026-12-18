@@ -34,6 +34,41 @@ service cloud.firestore {
         && d.createdBy == request.auth.uid && d.updatedBy == request.auth.uid;
     }
 
+    // Permite alterar somente os dados cadastrais.
+    function validPropertyUpdate() {
+
+      let d = request.resource.data;
+
+      return resource.data.status in ['draft', 'hidden']
+
+        && d.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'description', 'type', 'subtype',
+          'purposes', 'salePrice', 'rentPrice',
+          'salePriceOnRequest', 'rentPriceOnRequest',
+          'saleStatus', 'rentStatus', 'featured',
+          'characteristics', 'areas', 'location',
+          'costs', 'features', 'updatedAt', 'updatedBy'
+        ])
+
+        && d.title is string
+        && d.title.size() > 0
+        && d.title.size() <= 150
+        && d.description is string
+        && d.description.size() <= 5000
+        && d.featured is bool
+        && d.purposes is list
+        && d.salePriceOnRequest is bool
+        && d.rentPriceOnRequest is bool
+        && d.characteristics is map
+        && d.areas is map
+        && d.location is map
+        && d.costs is map
+        && d.features is map
+
+        && d.updatedAt == request.time
+        && d.updatedBy == request.auth.uid;
+    }
+
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow list, write: if false;
@@ -42,7 +77,8 @@ service cloud.firestore {
     match /properties/{propertyId} {
       allow read: if isAdmin();
       allow create: if isAdmin() && validDraftCreation(request.resource.data);
-      allow update, delete: if false;
+      allow update: if isAdmin() && validPropertyUpdate();
+      allow delete: if false;
     }
 
     // A publicação será implementada pelo backend, em etapa própria.

@@ -21,7 +21,18 @@ import {
     normalizeFeatures
 } from "../modules/propertyForm.js";
 import { validateDraft } from "../modules/propertyValidator.js";
-import { createProperty } from "../services/properties.js";
+import {
+    createProperty,
+    getPropertyById,
+    updateProperty
+} from "../services/properties.js";
+
+import { setFlashMessage } from "../components/flashMessage.js";
+
+// Identifica se a página está cadastrando ou editando.
+const params = new URLSearchParams(window.location.search);
+const propertyId = params.get("id");
+const isEditing = params.has("id");
 
 // Formulário
 const propertyForm = document.getElementById("property-form");
@@ -586,6 +597,122 @@ function collectPropertyData() {
 
 }
 
+// Formata um valor monetário para preenchimento do formulário.
+function formatCurrencyInput(value) {
+
+    if (!Number.isFinite(value)) return "";
+
+    return value.toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// Preenche o formulário com os dados do imóvel.
+function fillPropertyForm(property) {
+
+    propertyTitle.value = property.title ?? "";
+    propertyType.value = property.type ?? "";
+    propertySubtype.value = property.subtype ?? "";
+
+    description.value = property.description ?? "";
+    featured.checked = property.featured === true;
+
+    // Finalidades e valores.
+    const purposes = property.purposes ?? [];
+
+    purposeSale.checked = purposes.includes("venda");
+    purposeRent.checked = purposes.includes("aluguel");
+
+    salePrice.value = formatCurrencyInput(property.salePrice);
+    rentPrice.value = formatCurrencyInput(property.rentPrice);
+
+    salePriceOnRequest.checked =
+        property.salePriceOnRequest === true;
+
+    rentPriceOnRequest.checked =
+        property.rentPriceOnRequest === true;
+
+    saleStatus.value = property.saleStatus ?? "available";
+    rentStatus.value = property.rentStatus ?? "available";
+
+    // Características.
+    const characteristics = property.characteristics ?? {};
+
+    const characteristicFields = {
+        bedrooms: characteristics.bedrooms,
+        suites: characteristics.suites,
+        bathrooms: characteristics.bathrooms,
+        "half-bathrooms": characteristics.halfBathrooms,
+        "parking-spaces": characteristics.parkingSpaces,
+        rooms: characteristics.rooms,
+        floor: characteristics.floor
+    };
+
+    Object.entries(characteristicFields).forEach(([id, value]) => {
+
+        document.getElementById(id).value = value ?? "";
+
+    });
+
+    // Áreas.
+    const areas = property.areas ?? {};
+
+    document.getElementById("land-area").value =
+        areas.landArea ?? "";
+
+    document.getElementById("built-area").value =
+        areas.builtArea ?? "";
+
+    document.getElementById("private-area").value =
+        areas.privateArea ?? "";
+
+    // Localização.
+    const location = property.location ?? {};
+
+    zipCode.value = location.zipCode ?? "";
+    state.value = location.state ?? "";
+    city.value = location.city ?? "";
+    neighborhood.value = location.neighborhood ?? "";
+    street.value = location.street ?? "";
+    number.value = location.number ?? "";
+    complement.value = location.complement ?? "";
+
+    locationVisibility.value =
+        location.visibility ?? "neighborhood";
+
+    // Custos adicionais.
+    const costs = property.costs ?? {};
+
+    condominiumFee.value =
+        formatCurrencyInput(costs.condominiumFee);
+
+    iptuAmount.value =
+        formatCurrencyInput(costs.iptu?.amount);
+
+    iptuFrequency.value =
+        costs.iptu?.frequency ?? "";
+
+    // Comodidades e diferenciais.
+    const features = property.features ?? {};
+
+    selectedPropertyFeatures.clear();
+    selectedCondominiumFeatures.clear();
+    customFeatures.clear();
+
+    (features.property ?? []).forEach(feature => {
+        selectedPropertyFeatures.add(feature);
+    });
+
+    (features.condominium ?? []).forEach(feature => {
+        selectedCondominiumFeatures.add(feature);
+    });
+
+    (features.custom ?? []).forEach(feature => {
+        customFeatures.add(feature);
+    });
+}
+
 // Eventos
 propertyType.addEventListener("change", updateTypeFields);
 
@@ -673,7 +800,7 @@ propertyForm.addEventListener("invalid", () => {
 
 let isSaving = false;
 
-propertyForm.addEventListener("submit", async (event) => {
+propertyForm.addEventListener("submit", async event => {
 
     event.preventDefault();
 
@@ -684,7 +811,11 @@ propertyForm.addEventListener("submit", async (event) => {
     const errors = validateDraft(property);
 
     if (customFeatureInput.value.trim()) {
-        errors.push("Adicione ou limpe o diferencial personalizado ainda não incluído.");
+
+        errors.push(
+            "Adicione ou limpe o diferencial personalizado ainda não incluído."
+        );
+
     }
 
     if (errors.length > 0) {
@@ -709,42 +840,132 @@ propertyForm.addEventListener("submit", async (event) => {
     propertyForm.inert = true;
 
     try {
-        const propertyId = await createProperty(property);
-        console.info("Rascunho criado:", propertyId);
+
+        if (isEditing) {
+
+            await updateProperty(propertyId, property);
+
+        } else {
+
+            const createdId = await createProperty(property);
+
+            console.info("Rascunho criado:", createdId);
+
+        }
+
     } catch (error) {
+
         console.error("Erro ao salvar imóvel:", error);
+
         showToast(
             error.code === "permission-denied"
                 ? "Não foi possível salvar: acesso negado ou dados recusados pelo banco."
                 : "Não foi possível confirmar o salvamento. Confira a listagem antes de tentar novamente.",
             "error"
         );
+
         isSaving = false;
         propertyForm.inert = false;
         saveButton.disabled = false;
-        saveButton.textContent = "Salvar";
+
+        saveButton.textContent = isEditing
+            ? "Salvar alterações"
+            : "Salvar";
+
         return;
     }
 
-    // Destino provisório até a implementação da página de fotografias.
+    setFlashMessage(
+        isEditing
+            ? "Imóvel atualizado com sucesso."
+            : "Imóvel cadastrado com sucesso."
+    );
+
     window.location.replace("./imoveis.html");
 
 });
 
-// Inicialização da página
-protectAdminPage(() => {
+// Inicialização da página.
+protectAdminPage(async () => {
+
+    saveButton.disabled = true;
+
+    if (isEditing) {
+
+        document.title = "Editar Imóvel | ImóvelPro";
+
+        document.getElementById("form-title").textContent =
+            "Editar imóvel";
+
+        document.getElementById("form-description").textContent =
+            "Atualize os dados do imóvel.";
+
+        saveButton.textContent = "Salvar alterações";
+
+        let property;
+
+        try {
+
+            if (!propertyId || propertyId.includes("/")) {
+                throw new Error("Identificador inválido.");
+            }
+
+            property = await getPropertyById(propertyId);
+
+        } catch (error) {
+
+            console.error("Erro ao carregar imóvel:", error);
+
+            setFlashMessage(
+                "Não foi possível carregar o imóvel.",
+                "error"
+            );
+
+            window.location.replace("./imoveis.html");
+
+            return;
+        }
+
+        if (!property) {
+
+            setFlashMessage("Imóvel não encontrado.", "error");
+
+            window.location.replace("./imoveis.html");
+
+            return;
+        }
+
+        if (!["draft", "hidden"].includes(property.status)) {
+
+            setFlashMessage(
+                "Este imóvel não pode ser editado nesta situação.",
+                "warning"
+            );
+
+            window.location.replace("./imoveis.html");
+
+            return;
+        }
+
+        fillPropertyForm(property);
+
+    }
 
     updateTypeFields();
     updatePurposeFields();
     updatePriceFields();
     updatePropertyFields();
     updatePropertyFeatures();
+
     renderFeatureOptions(
         condominiumFeaturesContainer,
         condominiumFeatures,
         selectedCondominiumFeatures
     );
+
     renderCustomFeatures();
     updateDescriptionCounter();
+
     saveButton.disabled = false;
+
 });

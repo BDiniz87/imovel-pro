@@ -326,3 +326,15 @@ Os scripts administrativos não deverão integrar os arquivos publicados na hosp
 - Temporariamente, o cadastro redireciona para a listagem.
 - Implementar toast de sucesso na página de destino, utilizando sessionStorage.
 - Revisar a segurança das novas operações conforme forem implementadas.
+
+## 18/12/2026 — Edição de imóveis
+
+- Reutilização do formulário de cadastro para edição.
+- Identificação do imóvel pelo ID na URL.
+- Preservação das fotografias e dos metadados de criação.
+- Edição de rascunhos e imóveis ocultos habilitada.
+- Edição de imóveis publicados será integrada à sincronização da coleção pública.
+- Componente reutilizável de mensagens entre páginas utilizando sessionStorage.
+- Regras de segurança simplificadas com proteção dos campos administrativos.
+- 147 testes de validação e 15 testes de segurança aprovados.
+- Testes funcionais de cadastro e edição concluídos.

@@ -2,6 +2,7 @@ import { protectAdminPage } from "./authGuard.js";
 import { getProperties } from "../services/properties.js";
 import { handleError, normalizeText } from "../utils.js";
 import { createAdminPropertyCard } from "../components/adminPropertyCard.js";
+import { showFlashMessage } from "../components/flashMessage.js";
 
 const propertiesMessage = document.getElementById("properties-message");
 const propertiesRetry = document.getElementById("properties-retry");
@@ -126,5 +127,9 @@ propertiesRetry.addEventListener("click", loadProperties);
 
 // Inicializa a página após verificar a autorização.
 protectAdminPage(() => {
+
     void loadProperties();
+
+    showFlashMessage();
+
 });
