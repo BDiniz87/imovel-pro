@@ -69,6 +69,31 @@ service cloud.firestore {
         && d.updatedBy == request.auth.uid;
     }
 
+    // Permite alterar somente a galeria de fotografias.
+    function validPhotoUpdate() {
+
+      let d = request.resource.data;
+
+      return resource.data.status in ['draft', 'hidden']
+
+        && d.diff(resource.data).affectedKeys().hasOnly([
+          'photos', 'updatedAt', 'updatedBy'
+        ])
+
+        && d.photos is map
+        && d.photos.keys().hasOnly(['images', 'coverImage'])
+        && d.photos.images is list
+
+        && (
+          (d.photos.images.size() == 0 && d.photos.coverImage == null)
+          ||
+          (d.photos.images.size() > 0 && d.photos.coverImage is string)
+        )
+
+        && d.updatedAt == request.time
+        && d.updatedBy == request.auth.uid;
+    }
+
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow list, write: if false;
@@ -77,7 +102,7 @@ service cloud.firestore {
     match /properties/{propertyId} {
       allow read: if isAdmin();
       allow create: if isAdmin() && validDraftCreation(request.resource.data);
-      allow update: if isAdmin() && validPropertyUpdate();
+      allow update: if isAdmin() && (validPropertyUpdate() || validPhotoUpdate());
       allow delete: if false;
     }
 

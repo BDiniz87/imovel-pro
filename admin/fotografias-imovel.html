@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Fotografias do Imóvel | ImóvelPro</title>
+
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+
+    <link rel="stylesheet" href="../css/admin/admin.css">
+    <link rel="stylesheet" href="../css/admin/formulario.css">
+    <link rel="stylesheet" href="../css/admin/fotografias.css">
+    <link rel="stylesheet" href="../css/components/modal.css">
+    <link rel="stylesheet" href="../css/components/toast.css">
+</head>
+<body>
+
+    <div id="loading" class="loading" role="status">
+        Verificando acesso...
+    </div>
+
+    <div id="admin-content" hidden>
+
+        <header class="admin-header">
+            <p class="admin-brand">Imóvel<span>Pro</span></p>
+
+            <a href="./imoveis.html" class="admin-button">
+                Voltar aos imóveis
+            </a>
+        </header>
+
+        <main class="admin-main">
+
+            <div class="form-heading">
+                <h1>Fotografias do imóvel</h1>
+
+                <p id="property-identification" class="admin-description">
+                    Carregando informações do imóvel...
+                </p>
+            </div>
+
+            <section id="property-photos-section" class="form-section" hidden>
+
+                <h2>Adicionar fotografias</h2>
+
+                <p class="form-help">
+                    Selecione as fotografias do imóvel.
+                    As imagens serão comprimidas antes do envio.
+                </p>
+
+                <div class="form-field">
+
+                    <label id="photos-field-label">
+                        Selecionar fotografias
+                    </label>
+
+                    <div class="photos-upload-area">
+
+                        <input
+                            id="property-photos-input"
+                            class="photos-file-input"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            multiple
+                            aria-labelledby="photos-field-label"
+                        >
+
+                        <label
+                            for="property-photos-input"
+                            class="photos-select-button"
+                        >
+                            Escolher fotografias
+                        </label>
+
+                        <p
+                            id="photos-selection-message"
+                            class="photos-selection-message"
+                            aria-live="polite"
+                        >
+                            Nenhuma fotografia selecionada
+                        </p>
+
+                    </div>
+
+                    <small class="form-help">
+                        Você pode selecionar várias fotografias de uma vez.
+                    </small>
+
+                </div>
+
+                <button
+                    id="upload-photos-button"
+                    type="button"
+                    class="form-primary-button"
+                    disabled
+                >
+                    Enviar fotografias
+                </button>
+
+                <p id="photos-message" role="status" aria-live="polite"></p>
+                
+                <div class="photos-gallery-actions">
+
+                    <button
+                        id="delete-all-photos-button"
+                        type="button"
+                        class="delete-all-photos-button"
+                        hidden
+                        disabled
+                    >
+                        Excluir todas as fotografias
+                    </button>
+
+                </div>
+
+                <div
+                    id="property-photos-gallery"
+                    class="property-photos-gallery"
+                ></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script type="module" src="../js/admin/fotografias-imovel.js"></script>
+
+</body>
+</html>

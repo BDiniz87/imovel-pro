@@ -839,6 +839,8 @@ propertyForm.addEventListener("submit", async event => {
     saveButton.textContent = "Salvando...";
     propertyForm.inert = true;
 
+    let savedPropertyId = propertyId;
+
     try {
 
         if (isEditing) {
@@ -847,9 +849,9 @@ propertyForm.addEventListener("submit", async event => {
 
         } else {
 
-            const createdId = await createProperty(property);
+            savedPropertyId = await createProperty(property);
 
-            console.info("Rascunho criado:", createdId);
+            console.info("Rascunho criado:", savedPropertyId);
 
         }
 
@@ -881,7 +883,18 @@ propertyForm.addEventListener("submit", async event => {
             : "Imóvel cadastrado com sucesso."
     );
 
-    window.location.replace("./imoveis.html");
+    // Direciona novos cadastros para a página de fotografias.
+    if (isEditing) {
+
+        window.location.replace("./imoveis.html");
+
+    } else {
+
+        window.location.replace(
+            `./fotografias-imovel.html?id=${encodeURIComponent(savedPropertyId)}`
+        );
+
+    }
 
 });
 

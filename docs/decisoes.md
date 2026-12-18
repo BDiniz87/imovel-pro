@@ -338,3 +338,40 @@ Os scripts administrativos não deverão integrar os arquivos publicados na hosp
 - Regras de segurança simplificadas com proteção dos campos administrativos.
 - 147 testes de validação e 15 testes de segurança aprovados.
 - Testes funcionais de cadastro e edição concluídos.
+
+## Gerenciamento de fotografias — 18/12/2026
+
+### Decisões e funcionalidades implementadas
+
+- Página administrativa exclusiva para gerenciamento de fotografias.
+- Redirecionamento automático para fotografias após o cadastro de um novo imóvel.
+- Retorno à listagem após a edição de um imóvel existente.
+- Fotografias opcionais durante o cadastro do rascunho.
+- Upload de múltiplas imagens sem limite fixo de quantidade.
+- Redimensionamento para até 1600 × 1200 pixels, preservando a proporção.
+- Compressão em WebP com qualidade de 82%.
+- Limite inferior a 5 MB por arquivo após a compressão.
+- Definição automática da primeira fotografia como capa.
+- Alteração manual da capa e reordenação das fotografias.
+- Exclusão individual e coletiva com modal de confirmação.
+- Atualização transacional dos registros de fotografias no Firestore.
+- Exclusão dos arquivos correspondentes no Firebase Storage.
+- Tratamento de falhas parciais na exclusão dos arquivos.
+- Carregamento de imagens privadas por Blob e URLs temporárias.
+- Liberação das URLs temporárias para reduzir o consumo de memória.
+- Gerenciamento de fotografias restrito a administradores e imóveis em rascunho ou ocultos.
+- Configuração do CORS versionada no arquivo cors.json.
+
+### Validação
+
+- Regras do Firestore e Storage testadas nos emuladores e publicadas.
+- Testes funcionais concluídos com sucesso.
+- Exclusão dos arquivos confirmada no Firebase Storage.
+- Responsividade validada.
+
+### Pendências
+
+- Exibir a fotografia de capa nos cards da listagem administrativa.
+- Implementar arquivamento, restauração e exclusão definitiva.
+- Implementar publicação e retirada do site.
+- Adicionar o domínio definitivo à configuração do CORS.

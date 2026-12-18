@@ -1,12 +1,38 @@
 rules_version = '2';
 
-// Craft rules based on data in your Firestore database
-// allow write: if firestore.get(
-//    /databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin;
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
-      allow read, write: if false;
+
+    function isAdmin() {
+      return request.auth != null
+        && firestore.get(
+          /databases/(default)/documents/admins/$(request.auth.uid)
+        ).data.active == true
+        && firestore.get(
+          /databases/(default)/documents/admins/$(request.auth.uid)
+        ).data.role == 'admin';
+    }
+
+    function isEditableProperty(propertyId) {
+      return firestore.get(
+        /databases/(default)/documents/properties/$(propertyId)
+      ).data.status in ['draft', 'hidden'];
+    }
+
+    match /properties/{propertyId}/photos/{fileName} {
+
+      allow get: if isAdmin();
+
+      allow create: if isAdmin()
+        && isEditableProperty(propertyId)
+        && fileName.matches('[a-zA-Z0-9-]+[.]webp')
+        && request.resource.contentType == 'image/webp'
+        && request.resource.size < 5 * 1024 * 1024;
+
+      allow delete: if isAdmin()
+        && isEditableProperty(propertyId);
+
+      allow update, list: if false;
     }
   }
 }

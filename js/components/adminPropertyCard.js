@@ -141,6 +141,20 @@ export function createAdminPropertyCard(property) {
 
     });
 
+    // Habilita o gerenciamento das fotografias.
+    const photosButton = card.querySelector('[data-action="photos"]');
+
+    photosButton.disabled = !["draft", "hidden"].includes(
+        property.status
+    );
+
+    photosButton.addEventListener("click", () => {
+
+        window.location.href =
+            `./fotografias-imovel.html?id=${encodeURIComponent(property.id)}`;
+
+    });
+
     if (property.status === "published") {
 
         publishButton.textContent = "Retirar do site";
