@@ -273,3 +273,23 @@ export async function deleteProperty(propertyId) {
 
     return result.data;
 }
+
+// Solicita a publicação ou ocultação de um imóvel.
+export async function changePropertyPublicationStatus(
+    propertyId,
+    action
+) {
+
+    const callable = httpsCallable(
+        functions,
+        "changePropertyPublicationStatus"
+    );
+
+    const result = await callable({
+        propertyId,
+        action
+    });
+
+    return result.data;
+
+}

@@ -166,6 +166,11 @@ export function createAdminPropertyCard(property) {
         "archived"
     ].includes(property.status);
     const publishButton = card.querySelector('[data-action="publish"]');
+    publishButton.disabled = ![
+        "draft",
+        "hidden",
+        "published"
+    ].includes(property.status);
 
     const editButton = card.querySelector('[data-action="edit"]');
 

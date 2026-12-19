@@ -2,7 +2,8 @@ import { protectAdminPage } from "./authGuard.js";
 import {
     getProperties,
     changePropertyArchiveStatus,
-    deleteProperty
+    deleteProperty,
+    changePropertyPublicationStatus
 } from "../services/properties.js";
 import { handleError, normalizeText } from "../utils.js";
 import {
@@ -10,8 +11,14 @@ import {
     loadAdminPropertyCover
 } from "../components/adminPropertyCard.js";
 import { showFlashMessage } from "../components/flashMessage.js";
-import { showConfirm } from "../components/modal.js";
+import {
+    showConfirm,
+    showAlert
+} from "../components/modal.js";
 import { showToast } from "../components/toast.js";
+import {
+    validatePublication
+} from "../modules/propertyValidator.js";
 
 const propertiesMessage = document.getElementById("properties-message");
 const propertiesRetry = document.getElementById("properties-retry");
@@ -301,6 +308,140 @@ async function handleDeleteAction(event) {
     }
 }
 
+// Gerencia a publicação e a ocultação dos imóveis.
+async function handlePublicationAction(event) {
+
+    const button = event.target.closest(
+        '[data-action="publish"], [data-action="hide"]'
+    );
+
+    if (!button || button.disabled || propertyActionPending) return;
+
+    const card = button.closest(".admin-property-card");
+    const propertyId = card.dataset.propertyId;
+    const action = button.dataset.action;
+
+    const property = properties.find(
+        item => item.id === propertyId
+    );
+
+    if (!property) return;
+
+    const isPublishing = action === "publish";
+
+    const label = isPublishing
+        ? "Publicar"
+        : "Retirar do site";
+
+    propertyActionPending = true;
+
+    try {
+
+        // Identifica pendências antes de solicitar a publicação.
+        if (isPublishing) {
+
+            const errors = validatePublication(property);
+
+            if (errors.length > 0) {
+
+                await showAlert({
+
+                    title: "Imóvel incompleto",
+
+                    message:
+                        "Corrija as seguintes pendências antes de publicar:\n\n" +
+                        errors.map(error => `• ${error}`).join("\n")
+
+                });
+
+                return;
+
+            }
+
+        }
+
+        const confirmed = await showConfirm({
+
+            title: isPublishing
+                ? "Publicar imóvel"
+                : "Retirar imóvel do site",
+
+            message: isPublishing
+                ? `Deseja publicar "${property.title}" no catálogo público?`
+                : `Deseja retirar "${property.title}" do site? Os dados e as fotografias serão preservados.`,
+
+            confirmText: label,
+            cancelText: "Cancelar"
+
+        });
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+
+        button.textContent = isPublishing
+            ? "Publicando..."
+            : "Retirando...";
+
+        await changePropertyPublicationStatus(
+            propertyId,
+            action
+        );
+
+        showToast(
+            isPublishing
+                ? "Imóvel publicado com sucesso!"
+                : "Imóvel retirado do site com sucesso!",
+            "success"
+        );
+
+        await loadProperties();
+
+    } catch (error) {
+
+        console.error("Erro ao alterar publicação:", error);
+
+        // Exibe as pendências identificadas pelo backend.
+        if (Array.isArray(error.details?.errors)) {
+
+            await showAlert({
+
+                title: "Não foi possível publicar",
+
+                message: error.details.errors
+                    .map(message => `• ${message}`)
+                    .join("\n")
+
+            });
+
+        } else if (error.code === "functions/failed-precondition") {
+
+            await showAlert({
+                title: "Operação não permitida",
+                message: error.message
+            });
+
+        } else {
+
+            handleError(
+                error,
+                "Não foi possível confirmar a alteração da publicação."
+            );
+
+        }
+
+        await loadProperties();
+
+    } finally {
+
+        propertyActionPending = false;
+        button.disabled = false;
+        button.textContent = label;
+
+    }
+
+}
+
 // Atualiza a listagem quando os filtros são alterados.
 propertySearch.addEventListener("input", applyFilters);
 propertyType.addEventListener("change", applyFilters);
@@ -316,6 +457,9 @@ propertiesList.addEventListener("click", handleArchiveAction);
 
 // Gerencia a exclusão dos imóveis.
 propertiesList.addEventListener("click", handleDeleteAction);
+
+// Gerencia a publicação e a retirada de imóveis do site.
+propertiesList.addEventListener("click", handlePublicationAction);
 
 // Inicializa a página após verificar a autorização.
 protectAdminPage(() => {

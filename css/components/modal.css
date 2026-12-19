@@ -130,6 +130,8 @@
     line-height: 1.6;
 
     overflow-wrap: anywhere;
+
+    white-space: pre-line;
 }
 
 .modal-description:empty {

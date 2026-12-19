@@ -441,3 +441,24 @@ Ponto de monitoramento:
 - Preservar a integração com os filtros e a pesquisa.
 - Avaliar paginação diretamente no Firestore caso o volume de imóveis justifique essa necessidade.
 - Manter o carregamento de fotografias de capa sob demanda.
+
+### Publicação e ocultação de imóveis
+
+- Publicação e ocultação realizadas por Cloud Function.
+- Validação das informações obrigatórias antes da publicação.
+- Verificação da existência das fotografias no Storage.
+- Separação entre os dados administrativos (properties)
+  e os dados públicos (publicProperties).
+- Respeito aos níveis de privacidade do endereço.
+- Preservação da data da primeira publicação.
+- Preservação dos dados e fotografias ao retirar um imóvel do site.
+- Exibição das pendências de publicação em modal.
+- Edição de dados e fotografias restrita a imóveis em
+  rascunho ou ocultos.
+- Testes automatizados e manuais realizados com sucesso.
+
+Melhoria futura:
+
+- Avaliar a edição de imóveis publicados sem a necessidade
+  de retirá-los temporariamente do catálogo, garantindo
+  a consistência dos dados e a privacidade das informações.

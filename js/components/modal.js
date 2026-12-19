@@ -112,6 +112,9 @@ function openModal(options) {
 
         const isPrompt = options.mode === 'prompt';
         const isDanger = options.variant === 'danger';
+        const isAlert = options.mode === 'alert';
+
+        cancelBtn.hidden = isAlert;
 
         // Preenche os textos com segurança.
         title.textContent = options.title;
@@ -259,6 +262,8 @@ function openModal(options) {
         if (isPrompt) {
             input.focus();
             input.select();
+        } else if (isAlert) {
+            confirmBtn.focus();
         } else {
             cancelBtn.focus();
         }
@@ -281,4 +286,15 @@ export async function showConfirm(options) {
     });
 
     return result === true;
+}
+
+// Exibe uma informação que precisa ser lida pelo usuário.
+export function showAlert(options) {
+
+    return openModal({
+        confirmText: "Entendi",
+        ...options,
+        mode: "alert"
+    });
+
 }
