@@ -5,6 +5,7 @@ import {
 } from "../modules/masks.js";
 import { getAddressByCep } from "../services/cep.js";
 import { showToast } from "../components/toast.js";
+import { showConfirm } from "../components/modal.js";
 import { showFormErrors, clearFormErrors } from "../components/formErrors.js";
 import {
     getPropertyFeatures,
@@ -799,6 +800,96 @@ propertyForm.addEventListener("invalid", () => {
 }, true);
 
 let isSaving = false;
+let savedFormState = null;
+let leavingConfirmed = false;
+
+// Captura os valores atuais e as comodidades selecionadas.
+function getFormState() {
+
+    const fields = Array.from(
+        propertyForm.querySelectorAll("input[id], select[id], textarea[id]"),
+        field => ({
+            id: field.id,
+            value: field.type === "checkbox"
+                ? field.checked
+                : field.value,
+            badInput: field.validity.badInput
+        })
+    );
+
+    return JSON.stringify({
+        fields,
+        propertyFeatures: [...selectedPropertyFeatures].sort(),
+        condominiumFeatures: [...selectedCondominiumFeatures].sort(),
+        customFeatures: [...customFeatures]
+    });
+
+}
+
+// Verifica se o formulário foi modificado após o carregamento.
+function hasUnsavedChanges() {
+
+    return savedFormState !== null &&
+        getFormState() !== savedFormState;
+
+}
+
+// Protege os links de retorno à listagem.
+async function handleLeave(event) {
+
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+        return;
+    }
+
+    const destination = event.currentTarget.href;
+
+    if (isSaving) {
+
+        event.preventDefault();
+
+        showToast("Aguarde o término do salvamento.", "warning");
+
+        return;
+
+    }
+
+    if (!hasUnsavedChanges()) return;
+
+    event.preventDefault();
+
+    const confirmed = await showConfirm({
+        title: "Alterações não salvas",
+        message: "Se você sair agora, as alterações não salvas serão descartadas.",
+        confirmText: "Sair sem salvar",
+        cancelText: "Continuar editando"
+    });
+
+    if (!confirmed) return;
+
+    leavingConfirmed = true;
+
+    window.location.replace(destination);
+
+}
+
+// Protege os botões Voltar aos imóveis e Cancelar.
+document.querySelectorAll('a[href="./imoveis.html"]').forEach(link => {
+
+    link.addEventListener("click", handleLeave);
+
+});
+
+// Protege contra atualização, fechamento ou saída pelo navegador.
+window.addEventListener("beforeunload", event => {
+
+    if (leavingConfirmed || (!isSaving && !hasUnsavedChanges())) {
+        return;
+    }
+
+    event.preventDefault();
+    event.returnValue = "";
+
+});
 
 propertyForm.addEventListener("submit", async event => {
 
@@ -882,7 +973,8 @@ propertyForm.addEventListener("submit", async event => {
             ? "Imóvel atualizado com sucesso."
             : "Imóvel cadastrado com sucesso."
     );
-
+    // O salvamento foi concluído. Permite a navegação sem aviso.
+    leavingConfirmed = true;
     // Direciona novos cadastros para a página de fotografias.
     if (isEditing) {
 
@@ -978,6 +1070,9 @@ protectAdminPage(async () => {
 
     renderCustomFeatures();
     updateDescriptionCounter();
+
+    // Registra o estado inicial somente após preencher o formulário.
+    savedFormState = getFormState();
 
     saveButton.disabled = false;
 

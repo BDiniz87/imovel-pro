@@ -421,3 +421,23 @@ Ponto de monitoramento:
 - Identificado um caso isolado de arquivo órfão durante os
   testes de exclusão individual de fotografias.
 - Investigar caso o problema volte a ocorrer.
+
+## Proteção contra alterações não salvas — 19/12/2026
+
+- Proteção aplicada aos formulários de cadastro e edição.
+- Comparação entre o estado inicial e o estado atual do formulário.
+- Monitoramento dos campos, comodidades e diferenciais personalizados.
+- Modal personalizado ao clicar em Voltar aos imóveis ou Cancelar.
+- Aviso nativo do navegador através do evento beforeunload.
+- Bloqueio da navegação interna durante o salvamento.
+- Liberação da navegação após o salvamento bem-sucedido.
+- Reaproveitamento da abordagem utilizada no Automóveis do Chiquinho.
+- Testes funcionais concluídos com sucesso.
+
+## Melhoria futura — Paginação administrativa
+
+- Avaliar a implementação durante a revisão final do painel.
+- Considerar inicialmente 20 imóveis por página.
+- Preservar a integração com os filtros e a pesquisa.
+- Avaliar paginação diretamente no Firestore caso o volume de imóveis justifique essa necessidade.
+- Manter o carregamento de fotografias de capa sob demanda.
