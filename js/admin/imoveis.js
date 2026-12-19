@@ -1,7 +1,8 @@
 import { protectAdminPage } from "./authGuard.js";
 import {
     getProperties,
-    changePropertyArchiveStatus
+    changePropertyArchiveStatus,
+    deleteProperty
 } from "../services/properties.js";
 import { handleError, normalizeText } from "../utils.js";
 import {
@@ -18,7 +19,7 @@ const propertiesList = document.getElementById("properties-list");
 
 let properties = [];
 let propertiesLoaded = false;
-let archiveActionPending = false;
+let propertyActionPending = false;
 
 const propertySearch = document.getElementById("property-search");
 const propertyType = document.getElementById("property-type");
@@ -82,7 +83,8 @@ function applyFilters() {
         const matchesPurpose = purpose === "todos" || (property.purposes ?? []).includes(purpose);
         const matchesStatus =
             status === "todos" ||
-            (status === "active" && property.status !== "archived") ||
+            (status === "active" &&
+                !["archived", "deleting"].includes(property.status)) ||
             property.status === status;
 
         const title = normalizeText(property.title);
@@ -158,7 +160,7 @@ async function handleArchiveAction(event) {
         '[data-action="archive"], [data-action="restore"]'
     );
 
-    if (!button || button.disabled || archiveActionPending) return;
+    if (!button || button.disabled || propertyActionPending) return;
 
     const card = button.closest(".admin-property-card");
     const propertyId = card.dataset.propertyId;
@@ -171,7 +173,7 @@ async function handleArchiveAction(event) {
     const isArchive = action === "archive";
     const label = isArchive ? "Arquivar" : "Restaurar";
 
-    archiveActionPending = true;
+    propertyActionPending = true;
 
     try {
 
@@ -213,9 +215,88 @@ async function handleArchiveAction(event) {
 
     } finally {
 
-        archiveActionPending = false;
+        propertyActionPending = false;
         button.disabled = false;
         button.textContent = label;
+
+    }
+}
+
+// Gerencia a exclusão definitiva de imóveis.
+async function handleDeleteAction(event) {
+
+    const button = event.target.closest('[data-action="delete"]');
+
+    if (!button || button.disabled || propertyActionPending) return;
+
+    const card = button.closest(".admin-property-card");
+    const propertyId = card.dataset.propertyId;
+
+    const property = properties.find(item => item.id === propertyId);
+
+    if (!property) return;
+
+    propertyActionPending = true;
+
+    try {
+
+        const confirmed = await showConfirm({
+
+            title: "Excluir imóvel",
+
+            message: `Deseja excluir definitivamente "${property.title}"? Todos os dados e fotografias serão removidos. Esta ação não poderá ser desfeita pelo painel.`,
+
+            confirmText: "Excluir",
+            cancelText: "Cancelar",
+            variant: "danger"
+
+        });
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+        button.textContent = "Excluindo...";
+
+        await deleteProperty(propertyId);
+
+        showToast("Imóvel excluído com sucesso!", "success");
+
+        await loadProperties();
+
+    } catch (error) {
+
+        // Atualiza a listagem para identificar uma exclusão pendente.
+        await loadProperties();
+
+        const updatedProperty = properties.find(
+            item => item.id === propertyId
+        );
+
+        if (updatedProperty?.status === "deleting") {
+
+            propertyStatus.value = "deleting";
+
+            applyFilters();
+
+            handleError(
+                error,
+                "A exclusão não foi concluída. Tente novamente."
+            );
+
+        } else {
+
+            handleError(
+                error,
+                "Não foi possível confirmar a exclusão do imóvel."
+            );
+
+        }
+
+    } finally {
+
+        propertyActionPending = false;
+        button.disabled = false;
+        button.textContent = "Excluir";
 
     }
 }
@@ -232,6 +313,9 @@ propertiesRetry.addEventListener("click", loadProperties);
 
 // Gerencia as ações de arquivamento e restauração dos cards.
 propertiesList.addEventListener("click", handleArchiveAction);
+
+// Gerencia a exclusão dos imóveis.
+propertiesList.addEventListener("click", handleDeleteAction);
 
 // Inicializa a página após verificar a autorização.
 protectAdminPage(() => {

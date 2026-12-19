@@ -259,3 +259,17 @@ export async function changePropertyArchiveStatus(propertyId, action) {
 
     return result.data;
 }
+
+// Solicita a exclusão definitiva do imóvel ao backend.
+export async function deleteProperty(propertyId) {
+
+    const callable = httpsCallable(
+        functions,
+        "deleteProperty",
+        { timeout: 135000 }
+    );
+
+    const result = await callable({ propertyId });
+
+    return result.data;
+}

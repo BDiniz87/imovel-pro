@@ -403,3 +403,21 @@ Os scripts administrativos não deverão integrar os arquivos publicados na hosp
 - Cinco testes automatizados aprovados.
 - Deploy e testes funcionais concluídos com sucesso.
 - Nenhuma alteração nas regras do Firestore ou Storage.
+
+### Exclusão definitiva de imóveis
+
+- Implementada através da Cloud Function `deleteProperty`.
+- Permitida para imóveis em rascunho, ocultos e arquivados.
+- Imóveis publicados devem ser retirados do site antes da exclusão.
+- Exige confirmação do administrador através de modal.
+- Remove os documentos das coleções privada e pública.
+- Remove todas as fotografias do imóvel, incluindo arquivos órfãos.
+- Utiliza o status `deleting` para bloquear alterações durante a exclusão.
+- Permite retomar exclusões interrompidas.
+- Mantém o arquivamento como alternativa não destrutiva.
+- Testes automatizados e manuais aprovados.
+
+Ponto de monitoramento:
+- Identificado um caso isolado de arquivo órfão durante os
+  testes de exclusão individual de fotografias.
+- Investigar caso o problema volte a ocorrer.

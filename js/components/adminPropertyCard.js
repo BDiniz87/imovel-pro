@@ -36,7 +36,8 @@ const propertyStatusLabels = {
     draft: "Rascunho",
     published: "Publicado",
     hidden: "Oculto",
-    archived: "Arquivado"
+    archived: "Arquivado",
+    deleting: "Exclusão pendente"
 };
 
 // Cria o card de um imóvel para a listagem administrativa.
@@ -149,6 +150,14 @@ export function createAdminPropertyCard(property) {
     statusBadge.dataset.status = property.status ?? "";
 
     // Configura as ações conforme a situação do imóvel.
+    const deleteButton = card.querySelector('[data-action="delete"]');
+    deleteButton.disabled = ![
+        "draft",
+        "hidden",
+        "archived",
+        "deleting"
+    ].includes(property.status);
+
     const archiveButton = card.querySelector('[data-action="archive"]');
     archiveButton.disabled = ![
         "draft",
@@ -202,7 +211,11 @@ export function createAdminPropertyCard(property) {
     // Identifica a fotografia de capa do imóvel.
     const coverPath = property.photos?.coverImage;
 
-    if (typeof coverPath === "string" && coverPath) {
+    if (
+        property.status !== "deleting" &&
+        typeof coverPath === "string" &&
+        coverPath
+    ) {
         card.dataset.coverPath = coverPath;
     }
 

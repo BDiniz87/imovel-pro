@@ -193,6 +193,12 @@
     color: #374151;
 }
 
+/* Exclusão pendente */
+.property-status[data-status="deleting"] {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
 /* Ações do card administrativo */
 .property-card-actions {
     display: flex;
