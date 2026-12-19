@@ -375,3 +375,14 @@ Os scripts administrativos não deverão integrar os arquivos publicados na hosp
 - Implementar arquivamento, restauração e exclusão definitiva.
 - Implementar publicação e retirada do site.
 - Adicionar o domínio definitivo à configuração do CORS.
+
+## Miniaturas na listagem administrativa — 19/12/2026
+
+- Exibição da fotografia de capa nos cards administrativos.
+- Carregamento sob demanda utilizando IntersectionObserver.
+- Cache em memória para evitar downloads repetidos durante a aplicação dos filtros.
+- Reutilização das fotografias comprimidas em WebP, sem gerar arquivos adicionais.
+- Manutenção do ícone SVG para imóveis sem fotografias ou com falha de carregamento.
+- Dimensões de 100 × 80 px no desktop e 80 × 72 px no mobile.
+- Nenhuma alteração nas regras de segurança do Firebase.
+- Testes funcionais e responsividade validados com sucesso.

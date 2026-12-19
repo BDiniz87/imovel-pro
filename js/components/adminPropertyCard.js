@@ -1,4 +1,27 @@
 import { formatCurrency } from "../modules/formatters.js";
+import { getPropertyImageBlob } from "../services/propertyImages.js";
+
+// Armazena as fotografias de capa carregadas durante a sessão da página.
+const coverImageCache = new Map();
+
+// Recupera a fotografia de capa, evitando downloads repetidos.
+function getCoverImageUrl(path) {
+
+    if (!coverImageCache.has(path)) {
+
+        const request = getPropertyImageBlob(path)
+            .then(blob => URL.createObjectURL(blob))
+            .catch(error => {
+                coverImageCache.delete(path);
+                throw error;
+            });
+
+        coverImageCache.set(path, request);
+
+    }
+
+    return coverImageCache.get(path);
+}
 
 // Rótulos dos tipos de imóveis.
 const propertyTypeLabels = {
@@ -169,5 +192,44 @@ export function createAdminPropertyCard(property) {
 
     }
 
+    // Identifica a fotografia de capa do imóvel.
+    const coverPath = property.photos?.coverImage;
+
+    if (typeof coverPath === "string" && coverPath) {
+        card.dataset.coverPath = coverPath;
+    }
+
     return card;
+}
+
+// Carrega a fotografia de capa do card.
+export async function loadAdminPropertyCover(card) {
+
+    const path = card.dataset.coverPath;
+
+    if (!path || !card.isConnected) return;
+
+    try {
+
+        const url = await getCoverImageUrl(path);
+
+        if (!card.isConnected) return;
+
+        const image = document.createElement("img");
+
+        image.alt = "Fotografia de capa do imóvel";
+        image.src = url;
+
+        await image.decode();
+
+        if (!card.isConnected) return;
+
+        card.querySelector(".property-thumbnail")
+            .replaceChildren(image);
+
+    } catch (error) {
+
+        console.warn("Não foi possível carregar a capa:", error);
+
+    }
 }

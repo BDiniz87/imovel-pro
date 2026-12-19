@@ -99,6 +99,14 @@
     overflow: hidden;
 }
 
+/* Fotografia de capa do imóvel */
+.property-thumbnail img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 /* Informações do imóvel */
 .property-card-info {
     flex: 1;

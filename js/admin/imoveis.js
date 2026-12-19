@@ -1,7 +1,10 @@
 import { protectAdminPage } from "./authGuard.js";
 import { getProperties } from "../services/properties.js";
 import { handleError, normalizeText } from "../utils.js";
-import { createAdminPropertyCard } from "../components/adminPropertyCard.js";
+import {
+    createAdminPropertyCard,
+    loadAdminPropertyCover
+} from "../components/adminPropertyCard.js";
 import { showFlashMessage } from "../components/flashMessage.js";
 
 const propertiesMessage = document.getElementById("properties-message");
@@ -17,15 +20,42 @@ const propertyPurpose = document.getElementById("property-purpose");
 const propertyStatus = document.getElementById("property-status");
 const clearFiltersButton = document.getElementById("clear-filters");
 
+// Carrega as fotografias conforme os cards se aproximam da área visível.
+const coverObserver = new IntersectionObserver(entries => {
+
+    entries.forEach(entry => {
+
+        if (!entry.isIntersecting) return;
+
+        coverObserver.unobserve(entry.target);
+
+        void loadAdminPropertyCover(entry.target);
+
+    });
+
+}, {
+    rootMargin: "200px"
+});
+
 // Renderiza os imóveis na listagem administrativa.
 function renderProperties(items) {
+
+    coverObserver.disconnect();
+
     propertiesList.replaceChildren();
 
     const fragment = document.createDocumentFragment();
 
     items.forEach(property => {
+
         const card = createAdminPropertyCard(property);
+
         fragment.appendChild(card);
+
+        if (card.dataset.coverPath) {
+            coverObserver.observe(card);
+        }
+
     });
 
     propertiesList.appendChild(fragment);
