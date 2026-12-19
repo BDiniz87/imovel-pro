@@ -1,11 +1,16 @@
 import { protectAdminPage } from "./authGuard.js";
-import { getProperties } from "../services/properties.js";
+import {
+    getProperties,
+    changePropertyArchiveStatus
+} from "../services/properties.js";
 import { handleError, normalizeText } from "../utils.js";
 import {
     createAdminPropertyCard,
     loadAdminPropertyCover
 } from "../components/adminPropertyCard.js";
 import { showFlashMessage } from "../components/flashMessage.js";
+import { showConfirm } from "../components/modal.js";
+import { showToast } from "../components/toast.js";
 
 const propertiesMessage = document.getElementById("properties-message");
 const propertiesRetry = document.getElementById("properties-retry");
@@ -13,6 +18,7 @@ const propertiesList = document.getElementById("properties-list");
 
 let properties = [];
 let propertiesLoaded = false;
+let archiveActionPending = false;
 
 const propertySearch = document.getElementById("property-search");
 const propertyType = document.getElementById("property-type");
@@ -145,6 +151,75 @@ async function loadProperties() {
     }
 }
 
+// Gerencia o arquivamento e a restauração de imóveis.
+async function handleArchiveAction(event) {
+
+    const button = event.target.closest(
+        '[data-action="archive"], [data-action="restore"]'
+    );
+
+    if (!button || button.disabled || archiveActionPending) return;
+
+    const card = button.closest(".admin-property-card");
+    const propertyId = card.dataset.propertyId;
+    const action = button.dataset.action;
+
+    const property = properties.find(item => item.id === propertyId);
+
+    if (!property) return;
+
+    const isArchive = action === "archive";
+    const label = isArchive ? "Arquivar" : "Restaurar";
+
+    archiveActionPending = true;
+
+    try {
+
+        const confirmed = await showConfirm({
+
+            title: `${label} imóvel`,
+
+            message: isArchive
+                ? `Deseja arquivar "${property.title}"? O imóvel será retirado da carteira ativa e do site, se estiver publicado.`
+                : `Deseja restaurar "${property.title}"? O imóvel retornará à carteira como oculto.`,
+
+            confirmText: label,
+            cancelText: "Cancelar"
+
+        });
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+
+        button.textContent = isArchive
+            ? "Arquivando..."
+            : "Restaurando...";
+
+        await changePropertyArchiveStatus(propertyId, action);
+
+        showToast(
+            isArchive
+                ? "Imóvel arquivado com sucesso!"
+                : "Imóvel restaurado com sucesso!",
+            "success"
+        );
+
+        await loadProperties();
+
+    } catch (error) {
+
+        handleError(error, `Não foi possível ${label.toLowerCase()} o imóvel.`);
+
+    } finally {
+
+        archiveActionPending = false;
+        button.disabled = false;
+        button.textContent = label;
+
+    }
+}
+
 // Atualiza a listagem quando os filtros são alterados.
 propertySearch.addEventListener("input", applyFilters);
 propertyType.addEventListener("change", applyFilters);
@@ -154,6 +229,9 @@ clearFiltersButton.addEventListener("click", clearFilters);
 
 // Permite repetir a consulta em caso de falha.
 propertiesRetry.addEventListener("click", loadProperties);
+
+// Gerencia as ações de arquivamento e restauração dos cards.
+propertiesList.addEventListener("click", handleArchiveAction);
 
 // Inicializa a página após verificar a autorização.
 protectAdminPage(() => {

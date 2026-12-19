@@ -43,6 +43,7 @@ const propertyStatusLabels = {
 export function createAdminPropertyCard(property) {
     const card = document.createElement("article");
     card.classList.add("admin-property-card");
+    card.dataset.propertyId = property.id;
 
     card.innerHTML = `
         <div class="property-card-header">
@@ -149,6 +150,12 @@ export function createAdminPropertyCard(property) {
 
     // Configura as ações conforme a situação do imóvel.
     const archiveButton = card.querySelector('[data-action="archive"]');
+    archiveButton.disabled = ![
+        "draft",
+        "hidden",
+        "published",
+        "archived"
+    ].includes(property.status);
     const publishButton = card.querySelector('[data-action="publish"]');
 
     const editButton = card.querySelector('[data-action="edit"]');

@@ -9,7 +9,9 @@ import {
     runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-import { auth, db } from "./firebase.js";
+import { auth, db, functions } from "./firebase.js";
+
+import { httpsCallable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
 
 const propertiesRef = collection(db, "properties");
 
@@ -240,4 +242,20 @@ export async function removeAllPropertyImages(propertyId) {
 
         return removedPaths;
     });
+}
+
+// Solicita o arquivamento ou a restauração de um imóvel ao backend.
+export async function changePropertyArchiveStatus(propertyId, action) {
+
+    const callable = httpsCallable(
+        functions,
+        "changePropertyArchiveStatus"
+    );
+
+    const result = await callable({
+        propertyId,
+        action
+    });
+
+    return result.data;
 }

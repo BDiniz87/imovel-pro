@@ -386,3 +386,20 @@ Os scripts administrativos não deverão integrar os arquivos publicados na hosp
 - Dimensões de 100 × 80 px no desktop e 80 × 72 px no mobile.
 - Nenhuma alteração nas regras de segurança do Firebase.
 - Testes funcionais e responsividade validados com sucesso.
+
+## Arquivamento e restauração — 19/12/2026
+
+- Implementação das Cloud Functions de segunda geração.
+- Runtime Node.js 24, ES Modules e região southamerica-east1.
+- Arquivamento permitido para rascunhos, ocultos e publicados.
+- Restauração com retorno à situação oculto.
+- Preservação dos dados cadastrais e fotografias.
+- Remoção transacional do documento da coleção publicProperties.
+- Validação de autenticação e autorização no backend.
+- Reutilização dos modais e toasts existentes.
+- Delegação de eventos na listagem administrativa.
+- Retenção de artefatos de implantação por um dia.
+- Auditoria de dependências sem vulnerabilidades identificadas.
+- Cinco testes automatizados aprovados.
+- Deploy e testes funcionais concluídos com sucesso.
+- Nenhuma alteração nas regras do Firestore ou Storage.
