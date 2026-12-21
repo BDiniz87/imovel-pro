@@ -491,3 +491,45 @@ Melhoria futura:
   ou do gerenciamento de fotografias.
 - Manutenção dos modais e toasts existentes.
 - Testes funcionais concluídos com sucesso.
+## Integração do catálogo público com o Firebase — 21/12/2026
+
+- Criação do serviço publicProperties.js para consulta dos imóveis publicados.
+- Utilização exclusiva da coleção publicProperties pelo catálogo público.
+- Integração das fotografias através da Cloud Function getPublicPropertyImage.
+- Criação de um componente reutilizável para os cards de imóveis.
+- Centralização dos filtros e critérios de ordenação.
+- Integração da página inicial e do catálogo de compra e aluguel.
+- Filtragem e ordenação local dos imóveis, evitando consultas adicionais ao Firestore.
+- Integração da página de detalhes do imóvel.
+- Suporte à venda e ao aluguel simultâneos e ao preço sob consulta.
+- Respeito aos níveis de privacidade do endereço.
+- Exibição dinâmica de características, áreas, custos, comodidades e diferenciais.
+- Galeria com fotografia de capa prioritária e carregamento preguiçoso das miniaturas.
+- Adequação dos identificadores dos favoritos ao Firestore.
+- Preservação das funcionalidades de compartilhamento e contato por WhatsApp.
+- Tratamento dos estados de carregamento, erro e imóvel indisponível.
+- Utilização de textContent para renderização dos dados cadastrados.
+- Validação funcional e visual realizada no ambiente local.
+
+### Pendências da integração
+
+- Integrar a página de favoritos ao Firebase.
+- Remover os dados estáticos e módulos que se tornarem obsoletos.
+- Realizar testes integrados do catálogo público.
+
+### Melhorias previstas na revisão do frontend
+
+- Redirecionar a busca da página inicial para Comprar ou Alugar,
+  preservando os filtros selecionados.
+- Atualizar automaticamente os resultados ao modificar os filtros.
+- Padronizar a apresentação dos preços e o alinhamento dos cards.
+- Revisar a hierarquia visual da página de detalhes.
+- Aprimorar a galeria com navegação por setas, gestos e tela cheia.
+- Padronizar os ícones utilizando SVG.
+- Melhorar a apresentação das características e comodidades.
+- Avaliar a acessibilidade do botão de contato no celular.
+- Avaliar miniaturas otimizadas, latência e custos das fotografias.
+- Revisar responsividade, acessibilidade e consistência dos temas.
+
+As melhorias visuais serão realizadas após a conclusão da
+integração das páginas públicas, evitando retrabalho.

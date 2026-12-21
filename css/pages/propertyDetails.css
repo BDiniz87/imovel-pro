@@ -527,3 +527,93 @@
 .share-feedback:empty {
     display: none;
 }
+
+/* =========================================
+   INTEGRAÇÃO COM O CATÁLOGO PÚBLICO
+========================================= */
+
+.property-details [hidden] {
+    display: none !important;
+}
+
+.property-gallery-placeholder {
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    aspect-ratio: 16 / 9;
+
+    background-color: var(--color-surface);
+    color: var(--color-text-secondary);
+
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+/* Evita que galerias extensas aumentem a altura da página. */
+.property-gallery-thumbnails {
+    max-height: 460px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.property-gallery-thumbnail {
+    flex-shrink: 0;
+}
+
+.property-details-price > div + div {
+    margin-top: 8px;
+}
+
+.property-reserved {
+    display: inline-block;
+    margin-left: 12px;
+    padding: 4px 10px;
+
+    background-color: #fef3c7;
+    color: #92400e;
+
+    border-radius: 6px;
+
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Preserva os parágrafos cadastrados pelo corretor. */
+.property-description p {
+    white-space: pre-line;
+}
+
+.property-information-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 32px;
+
+    padding-left: 20px;
+
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+
+.property-amenities {
+    width: 100%;
+}
+
+@media (max-width: 600px) {
+
+    .property-gallery-thumbnails {
+        max-height: none;
+        overflow-y: hidden;
+        overflow-x: auto;
+    }
+
+    .property-information-list {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .property-details-actions {
+        flex-shrink: 0;
+    }
+
+}

@@ -1,5 +1,7 @@
 const savedFavorites = localStorage.getItem("favorites");
-const favorites = savedFavorites ? JSON.parse(savedFavorites) : [];
+const favorites = savedFavorites
+    ? JSON.parse(savedFavorites).map(String)
+    : [];
 
 function saveFavorites() {
 
@@ -8,26 +10,28 @@ function saveFavorites() {
 
 export function toggleFavorite(propertyId) {
 
-    if (isFavorite(propertyId)) {
+    const id = String(propertyId);
 
-        const index = favorites.indexOf(propertyId);
+    if (isFavorite(id)) {
+
+        const index = favorites.indexOf(id);
 
         favorites.splice(index, 1);
 
     } else {
 
-        favorites.push(propertyId);
+        favorites.push(id);
 
     }
 
     saveFavorites();
 
-    return isFavorite(propertyId);
+    return isFavorite(id);
 }
 
 export function isFavorite(propertyId) {
 
-    return favorites.includes(propertyId);
+    return favorites.includes(String(propertyId));
 }
 
 export function getFavoritesCount() {
@@ -64,7 +68,7 @@ export function initFavoriteButtons(container, onFavoriteChange) {
             return;
         }
     
-        const propertyId = Number(button.dataset.propertyId);
+        const propertyId = button.dataset.propertyId;
     
         const isFavorited = toggleFavorite(propertyId);
     

@@ -1,101 +1,153 @@
 import { initTheme } from "../modules/theme.js";
 import { initMenu } from "../modules/menu.js";
-import { properties } from "../data/properties.js";
-import { createPropertyCard } from "../modules/propertyCard.js";
-import { 
+import { initFooter } from "../modules/footer.js";
+
+import {
+    getPublicProperties
+} from "../services/publicProperties.js";
+
+import {
+    createPublicPropertyCard
+} from "../modules/publicPropertyCard.js";
+
+import {
     initFavoriteButtons,
     updateFavoritesCount
- } from "../modules/favorites.js";
+} from "../modules/favorites.js";
+
 import {
     paginateProperties,
     getTotalPages,
     renderPagination
 } from "../modules/pagination.js";
-import { 
-    filterProperties,
-    getCities,
-    getNeighborhoods,
-    getPriceConfig,
-    sortProperties
- } from "../modules/filters.js";
- import { formatPrice } from "../modules/formatters.js";
- import { initFooter } from "../modules/footer.js";
 
-const listingsGrid = document.querySelector("#listings-grid");
-const paginationContainer = document.querySelector("#pagination");
-const paginationPages = document.querySelector("#pagination-pages");
-const previousPageButton = document.querySelector("#previous-page");
-const nextPageButton = document.querySelector("#next-page");
+import {
+    filterPublicProperties,
+    getPublicCities,
+    getPublicNeighborhoods,
+    getPublicPriceConfig,
+    sortPublicProperties
+} from "../modules/publicPropertyFilters.js";
 
-const listingsFilterForm = document.querySelector("#listings-filter-form");
-const typeSelect = document.querySelector("#listing-type");
-const citySelect = document.querySelector("#listing-city");
-const neighborhoodSelect = document.querySelector("#listing-neighborhood");
+import { formatPrice } from "../modules/formatters.js";
 
-const priceInput = document.querySelector("#listing-price");
-const priceValue = document.querySelector("#listing-price-value");
+const listingsGrid = document.getElementById("listings-grid");
+const paginationContainer = document.getElementById("pagination");
+const paginationPages = document.getElementById("pagination-pages");
+const previousPageButton = document.getElementById("previous-page");
+const nextPageButton = document.getElementById("next-page");
 
-const clearFiltersButton = document.querySelector("#clear-listings-filters");
+const listingsFilterForm = document.getElementById("listings-filter-form");
+const typeSelect = document.getElementById("listing-type");
+const citySelect = document.getElementById("listing-city");
+const neighborhoodSelect = document.getElementById("listing-neighborhood");
 
-const sortSelect = document.querySelector("#listing-sort");
+const priceInput = document.getElementById("listing-price");
+const priceValue = document.getElementById("listing-price-value");
 
-const buyLink = document.querySelector("#nav-buy");
-const rentLink = document.querySelector("#nav-rent");
+const clearFiltersButton = document.getElementById("clear-listings-filters");
+const sortSelect = document.getElementById("listing-sort");
 
-const cities = getCities(properties);
+const buyLink = document.getElementById("nav-buy");
+const rentLink = document.getElementById("nav-rent");
+const listingsTitle = document.getElementById("listings-title");
 
-const listingsTitle = document.querySelector("#listings-title");
-
+// Identifica a finalidade do catálogo pela URL.
 const urlParams = new URLSearchParams(window.location.search);
 
-const finalidade = urlParams.get("finalidade");
+const initialPurpose = urlParams.get("finalidade") === "aluguel"
+    ? "aluguel"
+    : "venda";
 
-const initialPurpose = finalidade === "aluguel" ? "aluguel" : "venda";
-
-listingsTitle.textContent = initialPurpose === "aluguel" ? "Imóveis para alugar" : "Imóveis à venda";
+listingsTitle.textContent = initialPurpose === "aluguel"
+    ? "Imóveis para alugar"
+    : "Imóveis à venda";
 
 buyLink.classList.toggle("active", initialPurpose === "venda");
-
 rentLink.classList.toggle("active", initialPurpose === "aluguel");
 
 if (initialPurpose === "venda") {
+
     buyLink.setAttribute("aria-current", "page");
+
 } else {
+
     rentLink.setAttribute("aria-current", "page");
+
 }
 
 document.title = `${listingsTitle.textContent} | ImóvelPro`;
 
-const defaultProperties = properties.filter(
-    property => property.purpose === initialPurpose
-);
+// Armazena os imóveis em memória após a consulta.
+let defaultProperties = [];
+let filteredProperties = [];
 
 const propertiesPerPage = 4;
 let currentPage = 1;
-let currentProperties = defaultProperties;
-let filteredProperties = defaultProperties;
 
-cities.forEach((city) => {
-    const option = document.createElement("option");
-    option.value = city;
-    option.textContent = city;
-    citySelect.appendChild(option);
-})
+// Habilita ou desabilita os filtros durante o carregamento.
+function setFiltersDisabled(disabled) {
 
+    listingsFilterForm
+        .querySelectorAll("input, select, button")
+        .forEach(element => {
+            element.disabled = disabled;
+        });
+
+    sortSelect.disabled = disabled;
+
+}
+
+// Exibe mensagens de carregamento, erro ou ausência de resultados.
+function showListingsMessage(message) {
+
+    const paragraph = document.createElement("p");
+
+    paragraph.classList.add("no-results");
+    paragraph.setAttribute("role", "status");
+    paragraph.textContent = message;
+
+    listingsGrid.replaceChildren(paragraph);
+
+    paginationContainer.hidden = true;
+
+}
+
+// Preenche as cidades disponíveis para a finalidade atual.
+function updateCities() {
+
+    citySelect.innerHTML = `
+        <option value="">Todas as cidades</option>
+    `;
+
+    getPublicCities(defaultProperties).forEach(city => {
+
+        const option = document.createElement("option");
+
+        option.value = city;
+        option.textContent = city;
+
+        citySelect.appendChild(option);
+
+    });
+
+}
+
+// Atualiza os bairros conforme a cidade selecionada.
 function updateNeighborhoods(selectedCity) {
-
-    const neighborhoods = getNeighborhoods(properties, selectedCity);
 
     neighborhoodSelect.innerHTML = `
         <option value="">Todos os bairros</option>
     `;
 
-    neighborhoods.forEach((neighborhood) => {
+    getPublicNeighborhoods(
+        defaultProperties,
+        selectedCity
+    ).forEach(neighborhood => {
 
         const option = document.createElement("option");
 
         option.value = neighborhood;
-
         option.textContent = neighborhood;
 
         neighborhoodSelect.appendChild(option);
@@ -104,64 +156,75 @@ function updateNeighborhoods(selectedCity) {
 
 }
 
-citySelect.addEventListener("change", () => {
-    updateNeighborhoods(citySelect.value);
-});
+// Exibe o limite de preço selecionado.
+function updatePriceDisplay() {
 
+    const currentPrice = Number(priceInput.value);
+
+    priceValue.textContent =
+        currentPrice === Number(priceInput.max)
+            ? "Sem limite"
+            : formatPrice(currentPrice, initialPurpose);
+
+}
+
+// Configura dinamicamente o controle de preço.
+function updatePriceRange() {
+
+    const config = getPublicPriceConfig(
+        defaultProperties,
+        initialPurpose
+    );
+
+    priceInput.min = config.min;
+    priceInput.max = config.max;
+    priceInput.step = config.step;
+    priceInput.value = config.value;
+
+    updatePriceDisplay();
+
+}
+
+// Renderiza os imóveis da página atual.
 function renderListings() {
 
-    if (currentProperties.length === 0) {
+    if (filteredProperties.length === 0) {
 
-        listingsGrid.innerHTML = `
-            <p class="no-results">
-                Nenhum imóvel encontrado com os filtros selecionados.
-            </p>
-        `;
+        showListingsMessage(
+            defaultProperties.length === 0
+                ? "Nenhum imóvel disponível no momento."
+                : "Nenhum imóvel encontrado com os filtros selecionados."
+        );
 
         return;
+
     }
 
-    const paginatedProperties = paginateProperties(currentProperties, currentPage, propertiesPerPage);
-    const cards = paginatedProperties.map(property => createPropertyCard(property,initialPurpose));
+    const sortedProperties = sortPublicProperties(
+        filteredProperties,
+        sortSelect.value,
+        initialPurpose
+    );
+
+    const paginatedProperties = paginateProperties(
+        sortedProperties,
+        currentPage,
+        propertiesPerPage
+    );
+
+    const cards = paginatedProperties.map(property =>
+        createPublicPropertyCard(property, initialPurpose)
+    );
 
     listingsGrid.replaceChildren(...cards);
 
 }
 
-function updatePriceDisplay() {
-
-    const currentPrice = Number(priceInput.value);
-
-    priceValue.textContent = formatPrice(currentPrice, initialPurpose);
-}
-
-function updatePriceRange() {
-
-    const priceConfig = getPriceConfig(initialPurpose);
-
-    priceInput.min = priceConfig.min;
-    priceInput.max = priceConfig.max;
-    priceInput.step = priceConfig.step;
-    priceInput.value = priceConfig.value;
-
-    updatePriceDisplay();
-}
-
-priceInput.addEventListener("input", () => {
-    updatePriceDisplay();
-});
-
-function handlePageChange(page) {
-
-    currentPage = page;
-    renderListings();
-    updatePagination();
-
-}
-
+// Atualiza os controles de paginação.
 function updatePagination() {
+
     const totalPages = getTotalPages(
-        currentProperties.length,
+        filteredProperties.length,
         propertiesPerPage
     );
 
@@ -174,31 +237,76 @@ function updatePagination() {
         totalPages,
         handlePageChange
     );
+
 }
 
-nextPageButton.addEventListener("click", () => {
+// Altera a página atual.
+function handlePageChange(page) {
 
-    const totalPages = getTotalPages(
-        currentProperties.length,
-        propertiesPerPage
-    );
+    currentPage = page;
 
-    if (currentPage < totalPages) {
-        handlePageChange(currentPage + 1);
+    renderListings();
+    updatePagination();
+
+}
+
+// Consulta os imóveis publicados no Firestore.
+async function loadListings() {
+
+    setFiltersDisabled(true);
+
+    showListingsMessage("Carregando imóveis...");
+
+    try {
+
+        const properties = await getPublicProperties();
+
+        defaultProperties = filterPublicProperties(
+            properties,
+            { purpose: initialPurpose }
+        );
+
+        filteredProperties = defaultProperties;
+
+        currentPage = 1;
+
+        updateCities();
+        updateNeighborhoods("");
+        updatePriceRange();
+
+        renderListings();
+        updatePagination();
+
+        setFiltersDisabled(false);
+
+    } catch (error) {
+
+        console.error("Erro ao carregar imóveis:", error);
+
+        showListingsMessage(
+            "Não foi possível carregar os imóveis. Tente novamente."
+        );
+
+        const retryButton = document.createElement("button");
+
+        retryButton.type = "button";
+        retryButton.classList.add("search-button");
+        retryButton.textContent = "Tentar novamente";
+
+        retryButton.addEventListener("click", loadListings);
+
+        listingsGrid.appendChild(retryButton);
+
     }
 
-});
+}
 
-previousPageButton.addEventListener("click", () => {
+// Aplica os filtros.
+listingsFilterForm.addEventListener("submit", event => {
 
-    if (currentPage > 1) {
-        handlePageChange(currentPage - 1);
-    }
-
-});
-
-listingsFilterForm.addEventListener("submit", (event) => {
     event.preventDefault();
+
+    const selectedPrice = Number(priceInput.value);
 
     const filters = {
 
@@ -206,52 +314,90 @@ listingsFilterForm.addEventListener("submit", (event) => {
 
         type: typeSelect.value,
 
-        city:citySelect.value,
+        city: citySelect.value,
 
-        neighborhood:neighborhoodSelect.value,
+        neighborhood: neighborhoodSelect.value,
 
-        price: Number(priceInput.value)
+        price: selectedPrice === Number(priceInput.max)
+            ? null
+            : selectedPrice
 
     };
 
-    filteredProperties = filterProperties(properties,filters);
-    currentProperties = sortProperties(filteredProperties, sortSelect.value);
+    filteredProperties = filterPublicProperties(
+        defaultProperties,
+        filters
+    );
 
-    currentPage = 1;
-
-    renderListings();
-    updatePagination();
-});
-
-clearFiltersButton.addEventListener("click", () => {
-
-    listingsFilterForm.reset();
-    updateNeighborhoods("");
-    updatePriceRange();
-
-    filteredProperties = defaultProperties;
-    currentProperties = defaultProperties;
-    currentPage = 1;
-    sortSelect.value = "default";
-
-    renderListings();
-    updatePagination();
-
-});
-
-sortSelect.addEventListener("change", () => {
-
-    currentProperties = sortProperties(filteredProperties, sortSelect.value);
     handlePageChange(1);
 
 });
 
+// Limpa os filtros.
+clearFiltersButton.addEventListener("click", () => {
+
+    listingsFilterForm.reset();
+
+    updateNeighborhoods("");
+    updatePriceRange();
+
+    sortSelect.value = "default";
+
+    filteredProperties = defaultProperties;
+
+    handlePageChange(1);
+
+});
+
+// Atualiza os bairros quando a cidade é alterada.
+citySelect.addEventListener("change", () => {
+
+    updateNeighborhoods(citySelect.value);
+
+});
+
+// Atualiza a apresentação do preço.
+priceInput.addEventListener("input", updatePriceDisplay);
+
+// Atualiza a ordenação.
+sortSelect.addEventListener("change", () => {
+
+    handlePageChange(1);
+
+});
+
+// Navegação entre as páginas.
+nextPageButton.addEventListener("click", () => {
+
+    const totalPages = getTotalPages(
+        filteredProperties.length,
+        propertiesPerPage
+    );
+
+    if (currentPage < totalPages) {
+
+        handlePageChange(currentPage + 1);
+
+    }
+
+});
+
+previousPageButton.addEventListener("click", () => {
+
+    if (currentPage > 1) {
+
+        handlePageChange(currentPage - 1);
+
+    }
+
+});
+
+// Inicializa os componentes da página.
 initTheme();
 initMenu();
-updateNeighborhoods("");
-updatePriceRange();
-renderListings();
-updatePagination();
+initFooter();
 initFavoriteButtons(listingsGrid);
 updateFavoritesCount();
-initFooter();
+
+// Carrega o catálogo.
+void loadListings();
