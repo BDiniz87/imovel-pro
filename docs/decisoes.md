@@ -462,3 +462,32 @@ Melhoria futura:
 - Avaliar a edição de imóveis publicados sem a necessidade
   de retirá-los temporariamente do catálogo, garantindo
   a consistência dos dados e a privacidade das informações.
+
+  ## Acesso público às fotografias — 21/12/2026
+
+- Leitura pública da coleção publicProperties.
+- Escrita na coleção pública restrita ao backend.
+- Fotografias disponibilizadas pela Cloud Function getPublicPropertyImage.
+- Verificação da publicação do imóvel e da associação da fotografia à galeria pública.
+- Bloqueio de novas consultas às fotografias de imóveis ocultos ou arquivados.
+- Preservação das regras de acesso privado ao Storage.
+- Respostas HTTP sem armazenamento em cache.
+- Manutenção da compressão das fotografias em WebP.
+- 24 testes automatizados de Cloud Functions aprovados.
+- Deploy e testes de acesso anônimo concluídos com sucesso.
+- Tempo médio de 429 ms nas quatro requisições posteriores à primeira.
+- Monitorar custos, latência e cold starts após a integração do catálogo público.
+
+## Melhorias de usabilidade administrativa — 21/12/2026
+
+- Atualização individual dos cards após publicação, ocultação,
+  arquivamento, restauração e exclusão.
+- Redução das consultas ao Firestore.
+- Preservação dos filtros durante as operações administrativas.
+- Preservação da posição de rolagem durante atualizações individuais.
+- Armazenamento temporário dos filtros, pesquisa e posição
+  de rolagem utilizando sessionStorage.
+- Restauração do estado da listagem ao retornar da edição
+  ou do gerenciamento de fotografias.
+- Manutenção dos modais e toasts existentes.
+- Testes funcionais concluídos com sucesso.

@@ -106,9 +106,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // A publicação será implementada pelo backend, em etapa própria.
+    // Permite consultar os anúncios públicos sem autenticação.
+    // Somente o backend pode criar, alterar ou excluir publicações.
     match /publicProperties/{propertyId} {
-      allow read, write: if false;
+        allow read: if true;
+        allow write: if false;
     }
   }
 }

@@ -1,6 +1,7 @@
 import { protectAdminPage } from "./authGuard.js";
 import {
     getProperties,
+    getPropertyById,
     changePropertyArchiveStatus,
     deleteProperty,
     changePropertyPublicationStatus
@@ -33,6 +34,7 @@ const propertyType = document.getElementById("property-type");
 const propertyPurpose = document.getElementById("property-purpose");
 const propertyStatus = document.getElementById("property-status");
 const clearFiltersButton = document.getElementById("clear-filters");
+const listStateKey = "imovelpro-admin-property-list-state";
 
 // Carrega as fotografias conforme os cards se aproximam da área visível.
 const coverObserver = new IntersectionObserver(entries => {
@@ -50,6 +52,47 @@ const coverObserver = new IntersectionObserver(entries => {
 }, {
     rootMargin: "200px"
 });
+
+// Atualiza somente o card do imóvel alterado.
+function updatePropertyCard(items, propertyId) {
+
+    const currentCard = Array.from(propertiesList.children)
+        .find(card => card.dataset.propertyId === propertyId);
+
+    const index = items.findIndex(
+        property => property.id === propertyId
+    );
+
+    // Desconecta o observador do card antigo.
+    if (currentCard) {
+        coverObserver.unobserve(currentCard);
+    }
+
+    // Remove o card caso não corresponda mais aos filtros.
+    if (index === -1) {
+        currentCard?.remove();
+        return;
+    }
+
+    const newCard = createAdminPropertyCard(items[index]);
+
+    if (currentCard) {
+
+        currentCard.replaceWith(newCard);
+
+    } else {
+
+        propertiesList.insertBefore(
+            newCard,
+            propertiesList.children[index] ?? null
+        );
+
+    }
+
+    if (newCard.dataset.coverPath) {
+        coverObserver.observe(newCard);
+    }
+}
 
 // Renderiza os imóveis na listagem administrativa.
 function renderProperties(items) {
@@ -76,7 +119,7 @@ function renderProperties(items) {
 }
 
 // Aplica os filtros da listagem administrativa.
-function applyFilters() {
+function applyFilters(changedPropertyId = null) {
 
     if (!propertiesLoaded) return;
 
@@ -104,7 +147,18 @@ function applyFilters() {
     });
 
     // Atualiza a listagem com os imóveis filtrados.
-    renderProperties(filteredProperties);
+    if (typeof changedPropertyId === "string") {
+
+        updatePropertyCard(
+            filteredProperties,
+            changedPropertyId
+        );
+
+    } else {
+
+        renderProperties(filteredProperties);
+
+    }
 
     // Atualiza a mensagem de resultados.
     if (filteredProperties.length === 0) {
@@ -132,6 +186,60 @@ function clearFilters() {
     applyFilters();
 }
 
+// Preserva os filtros e a posição da listagem.
+function saveListState() {
+
+    const state = {
+        search: propertySearch.value,
+        type: propertyType.value,
+        purpose: propertyPurpose.value,
+        status: propertyStatus.value,
+        scrollY: window.scrollY
+    };
+
+    try {
+
+        sessionStorage.setItem(
+            listStateKey,
+            JSON.stringify(state)
+        );
+
+    } catch (error) {
+
+        console.warn("Não foi possível preservar a listagem:", error);
+
+    }
+}
+
+// Recupera o estado anterior da listagem.
+function restoreListState() {
+
+    try {
+
+        const storedState = sessionStorage.getItem(listStateKey);
+
+        if (!storedState) return null;
+
+        sessionStorage.removeItem(listStateKey);
+
+        const state = JSON.parse(storedState);
+
+        propertySearch.value = state.search;
+        propertyType.value = state.type;
+        propertyPurpose.value = state.purpose;
+        propertyStatus.value = state.status;
+
+        return state.scrollY;
+
+    } catch (error) {
+
+        console.warn("Não foi possível restaurar a listagem:", error);
+
+        return null;
+
+    }
+}
+
 // Consulta os imóveis cadastrados no Firestore.
 async function loadProperties() {
     propertiesLoaded = false;
@@ -145,7 +253,24 @@ async function loadProperties() {
 
         propertiesLoaded = true;
 
+        // Recupera os filtros antes de renderizar a listagem.
+        const scrollPosition = restoreListState();
+
         applyFilters();
+
+        // Recupera a posição após a renderização dos cards.
+        if (scrollPosition !== null) {
+
+            requestAnimationFrame(() => {
+
+                window.scrollTo({
+                    top: scrollPosition,
+                    behavior: "instant"
+                });
+
+            });
+
+        }
 
     } catch (error) {
         properties = [];
@@ -157,6 +282,41 @@ async function loadProperties() {
         propertiesRetry.hidden = false;
 
         handleError(error, "Erro ao carregar os imóveis.");
+    }
+}
+
+// Sincroniza somente o imóvel alterado com o Firestore.
+async function refreshProperty(propertyId) {
+
+    try {
+
+        const updatedProperty = await getPropertyById(propertyId);
+
+        if (updatedProperty) {
+
+            properties = properties.map(property =>
+                property.id === propertyId
+                    ? updatedProperty
+                    : property
+            );
+
+        } else {
+
+            properties = properties.filter(
+                property => property.id !== propertyId
+            );
+
+        }
+
+        applyFilters(propertyId);
+
+    } catch (error) {
+
+        // Recarrega a listagem caso a consulta individual falhe.
+        console.warn("Erro ao atualizar imóvel:", error);
+
+        await loadProperties();
+
     }
 }
 
@@ -214,7 +374,7 @@ async function handleArchiveAction(event) {
             "success"
         );
 
-        await loadProperties();
+        await refreshProperty(propertyId);
 
     } catch (error) {
 
@@ -268,7 +428,11 @@ async function handleDeleteAction(event) {
 
         showToast("Imóvel excluído com sucesso!", "success");
 
-        await loadProperties();
+        properties = properties.filter(
+            property => property.id !== propertyId
+        );
+
+        applyFilters(propertyId);
 
     } catch (error) {
 
@@ -395,7 +559,7 @@ async function handlePublicationAction(event) {
             "success"
         );
 
-        await loadProperties();
+        await refreshProperty(propertyId);
 
     } catch (error) {
 
@@ -451,6 +615,19 @@ clearFiltersButton.addEventListener("click", clearFilters);
 
 // Permite repetir a consulta em caso de falha.
 propertiesRetry.addEventListener("click", loadProperties);
+
+// Preserva a listagem antes de abrir a edição ou as fotografias.
+propertiesList.addEventListener("click", event => {
+
+    const button = event.target.closest(
+        '[data-action="edit"], [data-action="photos"]'
+    );
+
+    if (!button || button.disabled) return;
+
+    saveListState();
+
+}, true);
 
 // Gerencia as ações de arquivamento e restauração dos cards.
 propertiesList.addEventListener("click", handleArchiveAction);

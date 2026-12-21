@@ -21,6 +21,10 @@ process.env.FIREBASE_CONFIG = JSON.stringify({
 
 const { changePropertyPublicationStatus } = await import("../index.js");
 
+const { servePublicPropertyImage } = await import(
+    "../publicPropertyImage.js"
+);
+
 const db = getFirestore();
 const bucket = getStorage().bucket();
 
@@ -136,6 +140,51 @@ function executeAction(action, uid = adminUid, id = propertyId) {
         }
 
     });
+
+}
+
+// Simula uma requisição HTTP de fotografia.
+async function requestPhoto(
+    id = propertyId,
+    fileName = "fachada.webp",
+    method = "GET"
+) {
+
+    const request = {
+        method,
+
+        query: {
+            propertyId: id,
+            fileName
+        }
+    };
+
+    const response = {
+
+        statusCode: 200,
+        headers: {},
+        body: null,
+
+        set(name, value) {
+            this.headers[name] = value;
+            return this;
+        },
+
+        status(code) {
+            this.statusCode = code;
+            return this;
+        },
+
+        send(body) {
+            this.body = body;
+            return this;
+        }
+
+    };
+
+    await servePublicPropertyImage(request, response);
+
+    return response;
 
 }
 
@@ -463,5 +512,165 @@ test("Rejeita usuários sem autorização e parâmetros inválidos", async () =>
 
     assert.equal((await publicRef.get()).exists, false);
     assert.equal((await propertyRef.get()).data().status, "draft");
+
+});
+
+test("Fotografias ficam acessíveis somente durante a publicação", async () => {
+
+    await seedProperty();
+
+    // Imóvel em rascunho.
+    let response = await requestPhoto();
+
+    assert.equal(response.statusCode, 404);
+
+    // Publica o imóvel.
+    await executeAction("publish");
+
+    response = await requestPhoto();
+
+    assert.equal(response.statusCode, 200);
+
+    assert.equal(
+        response.headers["Content-Type"],
+        "image/webp"
+    );
+
+    assert.equal(
+        response.headers["Cache-Control"],
+        "private, no-store"
+    );
+
+    assert.ok(Buffer.isBuffer(response.body));
+
+    assert.equal(
+        response.body.toString(),
+        "Fotografia de teste"
+    );
+
+    // Retira o imóvel do site.
+    await executeAction("hide");
+
+    response = await requestPhoto();
+
+    assert.equal(response.statusCode, 404);
+
+    // Confirma que a fotografia não foi excluída.
+    assert.equal(
+        (await bucket.file(photoPath).exists())[0],
+        true
+    );
+
+    // Publica novamente.
+    await executeAction("publish");
+
+    response = await requestPhoto();
+
+    assert.equal(response.statusCode, 200);
+
+});
+
+test("Bloqueia fotografias que não pertencem à galeria pública", async () => {
+
+    await seedProperty();
+
+    await executeAction("publish");
+
+    const orphanPath =
+        `properties/${propertyId}/photos/orfa.webp`;
+
+    // Cria um arquivo que existe no Storage,
+    // mas não pertence à galeria publicada.
+    await bucket.file(orphanPath).save(
+        Buffer.from("Fotografia privada"),
+        {
+            resumable: false,
+            contentType: "image/webp"
+        }
+    );
+
+    try {
+
+        const response = await requestPhoto(
+            propertyId,
+            "orfa.webp"
+        );
+
+        assert.equal(response.statusCode, 404);
+
+    } finally {
+
+        await bucket.file(orphanPath).delete({
+            ignoreNotFound: true
+        });
+
+    }
+
+});
+
+test("Rejeita parâmetros e métodos HTTP inválidos", async () => {
+
+    const invalidRequests = [
+
+        ["../invalid", "fachada.webp"],
+
+        [propertyId, "../fachada.webp"],
+
+        [propertyId, "fachada.jpg"],
+
+        [propertyId, ""],
+
+        ["", "fachada.webp"]
+
+    ];
+
+    for (const [id, fileName] of invalidRequests) {
+
+        const response = await requestPhoto(
+            id,
+            fileName
+        );
+
+        assert.equal(response.statusCode, 400);
+
+    }
+
+    const response = await requestPhoto(
+        propertyId,
+        "fachada.webp",
+        "POST"
+    );
+
+    assert.equal(response.statusCode, 405);
+
+});
+
+test("Trata fotografias indisponíveis no Storage", async () => {
+
+    await seedProperty();
+
+    await executeAction("publish");
+
+    // Simula um arquivo removido indevidamente do Storage.
+    await bucket.file(photoPath).delete();
+
+    try {
+
+        const response = await requestPhoto();
+
+        assert.equal(response.statusCode, 404);
+
+    } finally {
+
+        // Restaura o arquivo utilizado pelos testes.
+        await bucket.file(photoPath).save(
+            Buffer.from("Fotografia de teste"),
+            {
+                resumable: false,
+                contentType: "image/webp"
+            }
+        );
+
+    }
 
 });

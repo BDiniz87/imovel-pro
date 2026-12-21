@@ -1,6 +1,10 @@
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
-import { onCall, HttpsError } from "firebase-functions/v2/https";
+import {
+    onCall,
+    onRequest,
+    HttpsError
+} from "firebase-functions/v2/https";
 import { getStorage } from "firebase-admin/storage";
 import {
     validatePublication
@@ -9,6 +13,9 @@ import {
 import {
     buildPublicProperty
 } from "./publicProperty.js";
+import {
+    servePublicPropertyImage
+} from "./publicPropertyImage.js";
 
 // Inicializa os serviços administrativos do Firebase.
 initializeApp();
@@ -465,3 +472,13 @@ export const changePropertyPublicationStatus = onCall({
     });
 
 });
+
+// Disponibiliza fotografias dos anúncios publicados.
+export const getPublicPropertyImage = onRequest({
+
+    region: "southamerica-east1",
+    cors: true,
+    invoker: "public",
+    concurrency: 10
+
+}, servePublicPropertyImage);

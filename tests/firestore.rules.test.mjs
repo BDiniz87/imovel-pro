@@ -1,7 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { test, before, after } from 'node:test';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import {
+    doc,
+    setDoc,
+    getDoc,
+    updateDoc,
+    deleteDoc,
+    serverTimestamp,
+    collection,
+    getDocs
+} from 'firebase/firestore';
 
 const projectId = 'demo-imovelpro';
 let env;
@@ -190,4 +199,68 @@ test('Exclusão direta continua bloqueada', async () => {
 test('Coleção pública e permissões não podem ser alteradas pelo cliente', async () => {
     await assertFails(setDoc(doc(admin, 'publicProperties', 'simple'), { title: 'Teste' }));
     await assertFails(setDoc(doc(admin, 'admins', 'visitor'), { active: true, role: 'admin' }));
+});
+
+test('Visitantes podem consultar anúncios públicos', async () => {
+
+    // Simula um anúncio criado pelo backend.
+    await env.withSecurityRulesDisabled(async context => {
+
+        await setDoc(
+            doc(context.firestore(), 'publicProperties', 'public-test'),
+            {
+                title: 'Casa publicada'
+            }
+        );
+
+    });
+
+    // Permite consultar um imóvel individual.
+    await assertSucceeds(
+        getDoc(doc(anonymous, 'publicProperties', 'public-test'))
+    );
+
+    // Permite consultar o catálogo completo.
+    await assertSucceeds(
+        getDocs(collection(anonymous, 'publicProperties'))
+    );
+
+    // Impede consultar a coleção administrativa.
+    await assertFails(
+        getDocs(collection(anonymous, 'properties'))
+    );
+
+});
+
+test('Clientes não podem modificar anúncios públicos', async () => {
+
+    for (const db of [admin, inactive, visitor, anonymous]) {
+
+        const propertyRef = doc(
+            db,
+            'publicProperties',
+            'public-test'
+        );
+
+        await assertFails(
+            updateDoc(propertyRef, {
+                title: 'Alteração indevida'
+            })
+        );
+
+        await assertFails(
+            deleteDoc(propertyRef)
+        );
+
+        await assertFails(
+            setDoc(
+                doc(db, 'publicProperties', 'unauthorized'),
+                {
+                    title: 'Publicação indevida'
+                }
+            )
+        );
+
+    }
+
 });
