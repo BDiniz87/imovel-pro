@@ -62,3 +62,23 @@
 .favorites-explore:hover {
     background-color: var(--color-primary-hover);
 }
+
+/* =========================================
+   ESTADOS E IMÓVEIS INDISPONÍVEIS
+========================================= */
+
+.favorites-unavailable {
+    padding: 32px 24px;
+}
+
+button.favorites-explore {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+.favorites-explore:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+}

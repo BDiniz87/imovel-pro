@@ -533,3 +533,31 @@ Melhoria futura:
 
 As melhorias visuais serão realizadas após a conclusão da
 integração das páginas públicas, evitando retrabalho.
+
+## Integração dos favoritos e limpeza do catálogo — 22/12/2026
+
+- Integração da página de favoritos com a coleção publicProperties.
+- Persistência dos identificadores de imóveis favoritos no localStorage.
+- Consulta individual dos imóveis favoritos, sem carregar todo o catálogo.
+- Consultas paralelas utilizando Promise.all.
+- Reutilização do componente publicPropertyCard.js.
+- Remoção individual dos cards sem novas consultas ao Firestore.
+- Preservação dos favoritos de imóveis temporariamente indisponíveis.
+- Possibilidade de remover os favoritos indisponíveis.
+- Tratamento dos estados de carregamento, erro e lista vazia.
+- Testes funcionais dos favoritos concluídos com sucesso.
+
+### Limpeza técnica
+
+- Remoção dos dados fictícios do catálogo.
+- Remoção dos módulos antigos de cards e filtragem.
+- Remoção das fotografias fictícias não utilizadas.
+- Preservação das imagens institucionais.
+- Verificação das referências aos arquivos removidos.
+- Conclusão da integração das páginas públicas ao Firebase.
+
+### Próxima etapa
+
+- Revisão visual e funcional do frontend público.
+- Preservação da arquitetura modular e das regras de negócio.
+- Aprimoramento da experiência de navegação em computadores e celulares.

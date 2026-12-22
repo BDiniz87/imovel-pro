@@ -38,6 +38,13 @@ export function getFavoritesCount() {
     return favorites.length;
 }
 
+// Retorna uma cópia dos identificadores favoritos.
+export function getFavoriteIds() {
+
+    return [...favorites];
+
+}
+
 export function updateFavoritesCount() {
 
     const favoritesCountElement = document.querySelector('#favorites-count');
