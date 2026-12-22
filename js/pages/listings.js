@@ -185,6 +185,169 @@ function updatePriceRange() {
 
 }
 
+/* =========================================
+   FILTROS RECEBIDOS PELA URL
+========================================= */
+
+// Restaura um valor de localização, mesmo se ele
+// não estiver mais entre as opções disponíveis.
+function restoreLocationOption(select, value) {
+
+    if (!value) return;
+
+    const exists = Array.from(select.options)
+        .some(option => option.value === value);
+
+    if (!exists) {
+
+        const option = document.createElement("option");
+
+        option.value = value;
+        option.textContent = value;
+
+        select.append(option);
+
+    }
+
+    select.value = value;
+
+}
+
+
+// Preenche os filtros a partir dos parâmetros da URL.
+function restoreFiltersFromUrl() {
+
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const type = params.get("tipo") || "";
+    const city = params.get("cidade") || "";
+    const neighborhood = params.get("bairro") || "";
+    const price = params.get("preco");
+
+    const validType = Array.from(typeSelect.options)
+        .some(option => option.value === type);
+
+    typeSelect.value = validType ? type : "";
+
+    restoreLocationOption(citySelect, city);
+
+    updateNeighborhoods(citySelect.value);
+
+    restoreLocationOption(
+        neighborhoodSelect,
+        neighborhood
+    );
+
+    // Restaura o preço somente quando for válido.
+    if (price !== null && /^\d+$/.test(price)) {
+
+        const value = Number(price);
+
+        const step = Number(priceInput.step);
+
+        if (
+            Number.isSafeInteger(value) &&
+            Number.isSafeInteger(value + step)
+        ) {
+
+            const normalizedPrice =
+                Math.floor(value / step) * step;
+
+            // Mantém um preço explícito diferente
+            // da opção "Sem limite".
+            if (normalizedPrice >= Number(priceInput.max)) {
+
+                priceInput.max = normalizedPrice + step;
+
+            }
+
+            priceInput.value = normalizedPrice;
+
+        }
+
+    }
+
+    updatePriceDisplay();
+
+}
+
+
+// Atualiza a URL sem recarregar a página.
+function updateFiltersUrl() {
+
+    const url = new URL(window.location.href);
+
+    const params = url.searchParams;
+
+    params.set("finalidade", initialPurpose);
+
+    const filters = [
+        ["tipo", typeSelect.value],
+        ["cidade", citySelect.value],
+        ["bairro", neighborhoodSelect.value],
+        [
+            "preco",
+            Number(priceInput.value) === Number(priceInput.max)
+                ? ""
+                : priceInput.value
+        ]
+    ];
+
+    filters.forEach(([name, value]) => {
+
+        if (value !== "") {
+
+            params.set(name, value);
+
+        } else {
+
+            params.delete(name);
+
+        }
+
+    });
+
+    window.history.replaceState(
+        window.history.state,
+        "",
+        url.href
+    );
+
+}
+
+
+// Centraliza a aplicação dos filtros.
+function applyFilters() {
+
+    const selectedPrice = Number(priceInput.value);
+
+    const filters = {
+
+        purpose: initialPurpose,
+
+        type: typeSelect.value,
+
+        city: citySelect.value,
+
+        neighborhood: neighborhoodSelect.value,
+
+        price: selectedPrice === Number(priceInput.max)
+            ? null
+            : selectedPrice
+
+    };
+
+    filteredProperties = filterPublicProperties(
+        defaultProperties,
+        filters
+    );
+
+    handlePageChange(1);
+
+}
+
 // Renderiza os imóveis da página atual.
 function renderListings() {
 
@@ -266,16 +429,15 @@ async function loadListings() {
             { purpose: initialPurpose }
         );
 
-        filteredProperties = defaultProperties;
-
         currentPage = 1;
 
         updateCities();
         updateNeighborhoods("");
         updatePriceRange();
 
-        renderListings();
-        updatePagination();
+        restoreFiltersFromUrl();
+
+        applyFilters();
 
         setFiltersDisabled(false);
 
@@ -306,46 +468,28 @@ listingsFilterForm.addEventListener("submit", event => {
 
     event.preventDefault();
 
-    const selectedPrice = Number(priceInput.value);
+    applyFilters();
 
-    const filters = {
-
-        purpose: initialPurpose,
-
-        type: typeSelect.value,
-
-        city: citySelect.value,
-
-        neighborhood: neighborhoodSelect.value,
-
-        price: selectedPrice === Number(priceInput.max)
-            ? null
-            : selectedPrice
-
-    };
-
-    filteredProperties = filterPublicProperties(
-        defaultProperties,
-        filters
-    );
-
-    handlePageChange(1);
+    updateFiltersUrl();
 
 });
 
 // Limpa os filtros.
 clearFiltersButton.addEventListener("click", () => {
 
-    listingsFilterForm.reset();
+    typeSelect.value = "";
+
+    updateCities();
 
     updateNeighborhoods("");
+
     updatePriceRange();
 
     sortSelect.value = "default";
 
-    filteredProperties = defaultProperties;
+    applyFilters();
 
-    handlePageChange(1);
+    updateFiltersUrl();
 
 });
 

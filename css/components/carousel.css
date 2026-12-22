@@ -1,0 +1,178 @@
+/* =========================================
+   CARROSSEL — ESTRUTURA
+========================================= */
+
+.featured-carousel {
+    --carousel-gap: 22px;
+    --carousel-visible: 4;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.carousel-track.has-slides {
+    display: flex;
+    align-items: stretch;
+    gap: var(--carousel-gap);
+
+    width: 100%;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    padding: 4px 0 12px;
+}
+
+.carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* =========================================
+   CARDS DO CARROSSEL
+========================================= */
+
+.carousel-slide {
+    flex: 0 0 calc(
+        (
+            100% -
+            (var(--carousel-visible) - 1) *
+            var(--carousel-gap)
+        ) / var(--carousel-visible)
+    );
+
+    min-width: 0;
+
+    scroll-snap-align: start;
+}
+
+/* Evita cortes na animação dentro da área de rolagem. */
+.carousel-track .property-card:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+
+/* =========================================
+   CONTROLES
+========================================= */
+
+.carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    margin-top: 20px;
+}
+
+.carousel-controls[hidden],
+.carousel-button[hidden] {
+    display: none;
+}
+
+.carousel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 44px;
+    min-height: 44px;
+
+    padding: 10px;
+
+    background-color: var(--color-background);
+    color: var(--color-text);
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    font: inherit;
+
+    cursor: pointer;
+
+    transition:
+        background-color var(--transition),
+        border-color var(--transition);
+}
+
+.carousel-button:hover {
+    background-color: var(--color-surface);
+    border-color: var(--color-selected);
+}
+
+.carousel-button:focus-visible,
+.carousel-track:focus-visible {
+    outline: 2px solid var(--color-selected);
+    outline-offset: 3px;
+}
+
+.carousel-button svg {
+    width: 22px;
+    height: 22px;
+}
+
+.carousel-playback {
+    min-width: 100px;
+
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   ESTADOS VAZIO E DE ERRO
+========================================= */
+
+.carousel-track:not(.has-slides) {
+    text-align: center;
+}
+
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 1200px) {
+
+    .featured-carousel {
+        --carousel-visible: 3;
+    }
+
+}
+
+@media (max-width: 900px) {
+
+    .featured-carousel {
+        --carousel-visible: 2;
+        --carousel-gap: 16px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .featured-carousel {
+        --carousel-visible: 1;
+        --carousel-gap: 16px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .carousel-button,
+    .carousel-track .property-card,
+    .carousel-track .property-image img {
+        transition: none;
+    }
+
+    .carousel-track .property-card:hover img {
+        transform: none;
+    }
+
+}

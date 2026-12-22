@@ -561,3 +561,49 @@ integração das páginas públicas, evitando retrabalho.
 - Revisão visual e funcional do frontend público.
 - Preservação da arquitetura modular e das regras de negócio.
 - Aprimoramento da experiência de navegação em computadores e celulares.
+
+## Revisão da página inicial — 22/12/2026
+
+### Pesquisa de imóveis
+
+- Redirecionamento da busca inicial para o catálogo de compra ou aluguel.
+- Preservação dos filtros através de parâmetros na URL.
+- Restauração dos filtros ao carregar o catálogo.
+- Atualização da URL ao aplicar ou limpar filtros.
+- Separação entre os imóveis em destaque e os resultados de pesquisa.
+- Remoção da ordenação e dos filtros da seção de destaques.
+
+### Carrossel de imóveis em destaque
+
+- Substituição da paginação inicial por carrossel responsivo.
+- Desenvolvimento de módulo reutilizável em JavaScript puro.
+- Utilização de CSS Scroll Snap, sem bibliotecas externas.
+- Exibição simultânea de quatro, três, dois ou um imóvel,
+  conforme a largura da tela.
+- Reprodução automática com intervalo de seis segundos.
+- Navegação manual por setas, teclado e gestos.
+- Controle de pausa e retomada da reprodução.
+- Respeito à preferência de movimento reduzido.
+- Ocultação dos controles quando não houver necessidade de rolagem.
+- Reutilização dos cards existentes, sem novas consultas ao
+  Firestore durante a movimentação.
+
+### Responsividade
+
+- Compactação do hero em dispositivos móveis.
+- Adaptação do formulário para duas colunas em celulares.
+- Utilização de uma coluna em telas inferiores a 360 px.
+- Melhoria do contraste do link do catálogo no tema escuro.
+- Testes funcionais e visuais em diferentes resoluções,
+  incluindo telas de 320 px.
+
+### Pendências da revisão pública
+
+- Filtros automáticos no catálogo.
+- Limites dinâmicos do slider de preço.
+- Padronização visual dos cards e preços.
+- Substituição dos emojis por ícones SVG.
+- Aprimoramento da página de detalhes e da galeria.
+- Criação de um header reutilizável, seguindo a abordagem
+  adotada no footer e no Automóveis do Chiquinho.
+- Revisão das demais páginas públicas.

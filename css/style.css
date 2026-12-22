@@ -347,7 +347,7 @@ button {
 }
 
 .view-all {
-    color: #2563eb;
+    color: var(--color-selected);
     font-weight: 600;
     font-size: 0.9rem;
 }
@@ -709,25 +709,31 @@ button {
 
     .hero {
         min-height: auto;
-        padding: 70px 0 40px;
+        padding: 32px 0 28px;
         align-items: flex-start;
     }
 
     .hero-overlay {
-        background:
-            rgba(8, 20, 36, 0.72);
+        background: rgba(8, 20, 36, 0.72);
     }
 
     .hero-text {
-        margin-bottom: 28px;
+        margin-bottom: 22px;
     }
 
     .hero-text h1 {
-        font-size: 2.5rem;
+        font-size: clamp(1.8rem, 5vw, 2.2rem);
+        line-height: 1.15;
+        margin-bottom: 12px;
+    }
+
+    .hero-text h1 br {
+        display: none;
     }
 
     .hero-text p {
-        font-size: 1rem;
+        font-size: 0.95rem;
+        line-height: 1.5;
     }
 
     .search-fields {
@@ -786,3 +792,70 @@ button {
     }
 }
 
+/* =========================================
+   FORMULÁRIO COMPACTO DO HERO
+========================================= */
+
+@media (max-width: 768px) {
+
+    .hero .search-box {
+        padding: 14px;
+    }
+
+    .hero .search-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .hero .search-field {
+        min-width: 0;
+    }
+
+    .hero .neighborhood-field,
+    .hero .price-field,
+    .hero .search-button {
+        grid-column: 1 / -1;
+    }
+
+    .hero .price-field {
+        min-width: 0;
+    }
+
+    .hero .search-field select {
+        min-height: 44px;
+        padding-inline: 10px;
+        font-size: 1rem;
+    }
+
+    .hero .purpose-button {
+        min-height: 44px;
+        padding: 8px 12px;
+    }
+
+    .hero .search-purpose {
+        margin-bottom: 12px;
+    }
+
+    .hero .search-button {
+        min-height: 46px;
+    }
+
+    .featured-properties {
+        padding: 40px 0;
+    }
+
+    .featured-properties .section-header {
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+}
+
+/* Preserva o conforto em telas muito estreitas. */
+@media (max-width: 359px) {
+
+    .hero .search-fields {
+        grid-template-columns: 1fr;
+    }
+
+}
