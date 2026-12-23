@@ -122,17 +122,20 @@ export function getPublicPriceConfig(properties, purpose) {
 
     const step = isSale ? 50000 : 250;
 
-    const defaultMax = isSale ? 3000000 : 10000;
-
+    // Identifica o maior preço disponível para a finalidade.
     const highestPrice = properties.reduce(
         (highest, property) => Math.max(
             highest,
             getPublicPropertyPrice(property, purpose) ?? 0
         ),
-        defaultMax
+        0
     );
 
-    const max = Math.ceil(highestPrice / step) * step;
+    // Arredonda o maior preço para o próximo intervalo.
+    const roundedPrice = Math.ceil(highestPrice / step) * step;
+
+    // Reserva a última posição para a opção "Sem limite".
+    const max = roundedPrice + step;
 
     return {
         min: 0,

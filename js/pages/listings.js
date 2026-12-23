@@ -85,6 +85,9 @@ let filteredProperties = [];
 const propertiesPerPage = 4;
 let currentPage = 1;
 
+// Controla o intervalo de atualização dos filtros de preço.
+let priceFilterTimeout;
+
 // Habilita ou desabilita os filtros durante o carregamento.
 function setFiltersDisabled(disabled) {
 
@@ -348,6 +351,17 @@ function applyFilters() {
 
 }
 
+// Aplica os filtros e sincroniza os parâmetros da URL.
+function applyAndSyncFilters() {
+
+    clearTimeout(priceFilterTimeout);
+
+    applyFilters();
+
+    updateFiltersUrl();
+
+}
+
 // Renderiza os imóveis da página atual.
 function renderListings() {
 
@@ -463,16 +477,55 @@ async function loadListings() {
 
 }
 
-// Aplica os filtros.
+// Impede o recarregamento da página pelo formulário.
 listingsFilterForm.addEventListener("submit", event => {
 
     event.preventDefault();
 
-    applyFilters();
-
-    updateFiltersUrl();
+    applyAndSyncFilters();
 
 });
+
+// Aplica automaticamente o filtro de tipo.
+typeSelect.addEventListener("change", applyAndSyncFilters);
+
+// Atualiza os bairros e aplica o filtro de cidade.
+citySelect.addEventListener("change", () => {
+
+    updateNeighborhoods(citySelect.value);
+
+    applyAndSyncFilters();
+
+});
+
+// Aplica automaticamente o filtro de bairro.
+neighborhoodSelect.addEventListener(
+    "change",
+    applyAndSyncFilters
+);
+
+// Atualiza o preço durante a movimentação do slider.
+priceInput.addEventListener("input", () => {
+
+    updatePriceDisplay();
+
+    clearTimeout(priceFilterTimeout);
+
+    priceFilterTimeout = setTimeout(
+        applyAndSyncFilters,
+        200
+    );
+
+});
+
+// Aplica imediatamente ao concluir a movimentação.
+priceInput.addEventListener(
+    "change",
+    applyAndSyncFilters
+);
+
+// Atualiza a ordenação dos resultados.
+sortSelect.addEventListener("change", applyAndSyncFilters);
 
 // Limpa os filtros.
 clearFiltersButton.addEventListener("click", () => {
@@ -487,26 +540,7 @@ clearFiltersButton.addEventListener("click", () => {
 
     sortSelect.value = "default";
 
-    applyFilters();
-
-    updateFiltersUrl();
-
-});
-
-// Atualiza os bairros quando a cidade é alterada.
-citySelect.addEventListener("change", () => {
-
-    updateNeighborhoods(citySelect.value);
-
-});
-
-// Atualiza a apresentação do preço.
-priceInput.addEventListener("input", updatePriceDisplay);
-
-// Atualiza a ordenação.
-sortSelect.addEventListener("change", () => {
-
-    handlePageChange(1);
+    applyAndSyncFilters();
 
 });
 

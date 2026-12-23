@@ -599,11 +599,40 @@ integração das páginas públicas, evitando retrabalho.
 
 ### Pendências da revisão pública
 
-- Filtros automáticos no catálogo.
-- Limites dinâmicos do slider de preço.
 - Padronização visual dos cards e preços.
 - Substituição dos emojis por ícones SVG.
 - Aprimoramento da página de detalhes e da galeria.
 - Criação de um header reutilizável, seguindo a abordagem
   adotada no footer e no Automóveis do Chiquinho.
 - Revisão das demais páginas públicas.
+
+## Revisão funcional dos filtros do catálogo
+
+### Filtros automáticos
+
+- Aplicação automática dos filtros de tipo, cidade, bairro e preço.
+- Atualização dos bairros conforme a cidade selecionada.
+- Remoção do botão Buscar imóveis no catálogo.
+- Preservação do botão Buscar na página inicial.
+- Utilização de debounce de 200 ms no slider de preço.
+- Aplicação imediata ao concluir a movimentação do slider.
+- Atualização dos parâmetros da URL sem recarregar a página.
+- Retorno à primeira página da paginação ao alterar os filtros.
+- Filtragem em memória, sem novas consultas ao Firestore.
+
+### Slider de preço dinâmico
+
+- Cálculo do limite conforme o maior preço dos imóveis publicados.
+- Configuração independente para venda e aluguel.
+- Intervalos de R$ 50.000 para venda e R$ 250 para aluguel.
+- Reserva da última posição para a opção Sem limite.
+- Inclusão dos imóveis com preço sob consulta quando não há
+  restrição de preço.
+- Reutilização da função getPublicPriceConfig na página inicial
+  e no catálogo.
+
+### Validação
+
+- Testes funcionais concluídos com sucesso.
+- Preservação dos filtros existentes na URL.
+- Nenhuma alteração necessária na infraestrutura do Firebase.
