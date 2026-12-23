@@ -13,7 +13,7 @@ export const siteConfig = {
     },
 
     developer: {
-        name: "Bruno Diniz",
+        name: "Bruno Biaggio Diniz",
         url: "https://bdiniz.com.br/?utm_source=imovelpro&utm_medium=footer&utm_campaign=portfolio"
     },
 
