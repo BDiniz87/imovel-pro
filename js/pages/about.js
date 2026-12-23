@@ -1,10 +1,6 @@
-import { initTheme } from "../modules/theme.js";
-import { initMenu } from "../modules/menu.js";
-import { updateFavoritesCount } from "../modules/favorites.js";
 import { createWhatsAppLink } from "../modules/whatsapp.js";
 import { initDemoDialog, showDemoDialog } from "../modules/demoDialog.js";
 import { siteConfig } from "../config.js";
-import { initFooter } from "../modules/footer.js";
 
 const contactContainer = document.querySelector("#about-whatsapp-contact");
 
@@ -58,8 +54,3 @@ if (whatsappUrl) {
 
         initDemoDialog();
 }
-
-initTheme();
-initMenu();
-updateFavoritesCount();
-initFooter();

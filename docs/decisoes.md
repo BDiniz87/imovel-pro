@@ -602,8 +602,6 @@ integração das páginas públicas, evitando retrabalho.
 - Padronização visual dos cards e preços.
 - Substituição dos emojis por ícones SVG.
 - Aprimoramento da página de detalhes e da galeria.
-- Criação de um header reutilizável, seguindo a abordagem
-  adotada no footer e no Automóveis do Chiquinho.
 - Revisão das demais páginas públicas.
 
 ## Revisão funcional dos filtros do catálogo
@@ -636,3 +634,21 @@ integração das páginas públicas, evitando retrabalho.
 - Testes funcionais concluídos com sucesso.
 - Preservação dos filtros existentes na URL.
 - Nenhuma alteração necessária na infraestrutura do Firebase.
+
+## Centralização do layout público
+
+- Criação do módulo reutilizável header.js.
+- Criação do inicializador publicLayout.js.
+- Centralização da inicialização do header e do footer.
+- Remoção das estruturas duplicadas nas seis páginas públicas.
+- Utilização do config.js para o nome da marca no cabeçalho.
+- Identificação da página ativa através de atributos data-page
+  e data-nav.
+- Identificação da finalidade do catálogo pela URL.
+- Preservação dos módulos independentes de menu, tema e favoritos.
+- Melhoria da acessibilidade do menu mobile.
+- Inicialização do layout independente dos módulos de consulta
+  ao Firebase.
+- Preservação da identidade visual e da responsividade.
+- Testes de sintaxe e testes funcionais concluídos com sucesso.
+- Nenhuma dependência externa adicionada.

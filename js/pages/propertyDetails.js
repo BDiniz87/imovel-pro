@@ -3,19 +3,14 @@ import {
     getPublicPropertyImageUrl
 } from "../services/publicProperties.js";
 
-import { initTheme } from "../modules/theme.js";
-import { initMenu } from "../modules/menu.js";
-
 import {
     isFavorite,
-    initFavoriteButtons,
-    updateFavoritesCount
+    initFavoriteButtons
 } from "../modules/favorites.js";
 
 import { formatCurrency } from "../modules/formatters.js";
 import { createWhatsAppLink } from "../modules/whatsapp.js";
 import { initDemoDialog, showDemoDialog } from "../modules/demoDialog.js";
-import { initFooter } from "../modules/footer.js";
 
 const urlParams = new URLSearchParams(window.location.search);
 
@@ -891,11 +886,8 @@ async function loadProperty() {
    INICIALIZAÇÃO
 ========================================= */
 
-initTheme();
-initMenu();
 initFavoriteButtons(propertyDetails);
-updateFavoritesCount();
-initFooter();
+
 initDemoDialog();
 
 loadProperty();

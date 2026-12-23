@@ -14,6 +14,11 @@ export function initMenu() {
             menuIsOpen
         );
 
+        menuToggle.setAttribute(
+            "aria-label",
+            menuIsOpen ? "Fechar menu" : "Abrir menu"
+        );
+
     });
 
 }

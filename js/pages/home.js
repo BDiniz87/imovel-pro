@@ -1,7 +1,3 @@
-import { initTheme } from "../modules/theme.js";
-import { initMenu } from "../modules/menu.js";
-import { initFooter } from "../modules/footer.js";
-
 import {
     getPublicProperties
 } from "../services/publicProperties.js";
@@ -10,10 +6,7 @@ import {
     createPublicPropertyCard
 } from "../modules/publicPropertyCard.js";
 
-import {
-    initFavoriteButtons,
-    updateFavoritesCount
-} from "../modules/favorites.js";
+import { initFavoriteButtons } from "../modules/favorites.js";
 
 import {
     filterPublicProperties,
@@ -389,12 +382,6 @@ searchForm.addEventListener("submit", event => {
    INICIALIZAÇÃO
 ========================================= */
 
-initTheme();
-initMenu();
-initFooter();
-
 initFavoriteButtons(propertiesContainer);
-
-updateFavoritesCount();
 
 void loadHomeProperties();

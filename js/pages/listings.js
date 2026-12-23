@@ -1,7 +1,3 @@
-import { initTheme } from "../modules/theme.js";
-import { initMenu } from "../modules/menu.js";
-import { initFooter } from "../modules/footer.js";
-
 import {
     getPublicProperties
 } from "../services/publicProperties.js";
@@ -10,10 +6,7 @@ import {
     createPublicPropertyCard
 } from "../modules/publicPropertyCard.js";
 
-import {
-    initFavoriteButtons,
-    updateFavoritesCount
-} from "../modules/favorites.js";
+import { initFavoriteButtons } from "../modules/favorites.js";
 
 import {
     paginateProperties,
@@ -48,8 +41,6 @@ const priceValue = document.getElementById("listing-price-value");
 const clearFiltersButton = document.getElementById("clear-listings-filters");
 const sortSelect = document.getElementById("listing-sort");
 
-const buyLink = document.getElementById("nav-buy");
-const rentLink = document.getElementById("nav-rent");
 const listingsTitle = document.getElementById("listings-title");
 
 // Identifica a finalidade do catálogo pela URL.
@@ -62,19 +53,6 @@ const initialPurpose = urlParams.get("finalidade") === "aluguel"
 listingsTitle.textContent = initialPurpose === "aluguel"
     ? "Imóveis para alugar"
     : "Imóveis à venda";
-
-buyLink.classList.toggle("active", initialPurpose === "venda");
-rentLink.classList.toggle("active", initialPurpose === "aluguel");
-
-if (initialPurpose === "venda") {
-
-    buyLink.setAttribute("aria-current", "page");
-
-} else {
-
-    rentLink.setAttribute("aria-current", "page");
-
-}
 
 document.title = `${listingsTitle.textContent} | ImóvelPro`;
 
@@ -570,12 +548,8 @@ previousPageButton.addEventListener("click", () => {
 
 });
 
-// Inicializa os componentes da página.
-initTheme();
-initMenu();
-initFooter();
+// Inicializa os favoritos da página.
 initFavoriteButtons(listingsGrid);
-updateFavoritesCount();
 
 // Carrega o catálogo.
 void loadListings();

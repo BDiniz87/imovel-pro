@@ -1,7 +1,3 @@
-import { initTheme } from "../modules/theme.js";
-import { initMenu } from "../modules/menu.js";
-import { initFooter } from "../modules/footer.js";
-
 import {
     initFavoriteButtons,
     updateFavoritesCount,
@@ -277,20 +273,13 @@ async function loadFavorites() {
 
 }
 
-
 /* =========================================
    INICIALIZAÇÃO
 ========================================= */
-
-initTheme();
-initMenu();
-initFooter();
 
 initFavoriteButtons(
     favoritesGrid,
     refreshFavorites
 );
-
-updateFavoritesCount();
 
 void loadFavorites();
