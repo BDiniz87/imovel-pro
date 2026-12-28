@@ -24,3 +24,16 @@ export function formatPrice(price, purpose) {
 
     return formattedPrice;
 }
+
+// Formata a área do imóvel em metros quadrados.
+export function formatArea(value) {
+
+    if (!Number.isFinite(value) || value <= 0) {
+
+        return null;
+
+    }
+
+    return `${value.toLocaleString("pt-BR")} m²`;
+
+}

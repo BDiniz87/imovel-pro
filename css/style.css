@@ -363,6 +363,9 @@ button {
 }
 
 .property-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
     background-color: var(--color-background);
     border: 1px solid var(--color-border);
     border-radius: 12px;
@@ -380,7 +383,10 @@ button {
 
 .property-image {
     position: relative;
-    height: 210px;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 320px;
+    flex-shrink: 0;
     overflow: hidden;
 }
 
@@ -396,10 +402,16 @@ button {
 }
 
 .property-image img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 0.4s ease;
+}
+
+/* Oculta a imagem quando a fotografia está indisponível. */
+.property-image img[hidden] {
+    display: none;
 }
 
 .property-card:hover .property-image img {
@@ -452,40 +464,127 @@ button {
 }
 
 .property-content {
-    padding: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
 }
 
 .property-content h3 {
     font-size: 1rem;
-    margin-bottom: 7px;
+    margin-bottom: 6px;
     line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .property-location {
     color: var(--color-text-secondary);
     font-size: 0.85rem;
-    margin-bottom: 16px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
 }
+
+/* Ícones compartilhados */
+
+.property-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* Áreas dos imóveis */
+
+.property-areas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    margin-bottom: 14px;
+}
+
+.property-area {
+    display: flex;
+    align-items: center;
+    flex: 1 1 100px;
+    gap: 7px;
+    min-width: 0;
+    color: var(--color-text-secondary);
+}
+
+.property-area-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+
+.property-area-value {
+    color: var(--color-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.property-area-label {
+    font-size: 0.75rem;
+}
+
+/* Características dos imóveis */
 
 .property-features {
-    display: flex;
-    gap: 16px;
-    color: var(--color-text-secondary);
-    font-size: 0.85rem;
-    padding-bottom: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 12px;
     margin-bottom: 14px;
-    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
 }
 
-.property-price {
-    color: var(--color-text);
-    font-size: 1.1rem;
-    font-weight: 700;
+.property-feature-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
 }
+
+.property-areas[hidden],
+.property-features[hidden] {
+    display: none;
+}
+
+/* Preços dos imóveis */
 
 .property-prices {
     display: grid;
     gap: 6px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+}
+
+.property-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+}
+
+.property-price-label {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.property-price-value {
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.property-price-on-request {
+    font-weight: 600;
+    font-size: 0.9rem;
 }
 
 .property-photo-placeholder:not([hidden]) {
@@ -767,10 +866,6 @@ button {
 
     .properties-grid {
         grid-template-columns: 1fr;
-    }
-
-    .property-image {
-        height: 230px;
     }
 
     .price-field,

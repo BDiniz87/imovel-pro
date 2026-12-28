@@ -3,6 +3,9 @@ import { formatCurrency } from "./formatters.js";
 import {
     getPublicPropertyImageUrl
 } from "../services/publicProperties.js";
+import {
+    renderPropertyCardFeatures
+} from "./propertyCardFeatures.js";
 
 // Cria o card utilizando os dados públicos do Firestore.
 export function createPublicPropertyCard(property, origin) {
@@ -47,11 +50,13 @@ export function createPublicPropertyCard(property, origin) {
                 <a class="property-title-link"></a>
             </h3>
 
-            <p class="property-location"></p>
+           <p class="property-location"></p>
 
-            <div class="property-features"></div>
+           <div class="property-areas"></div>
 
-            <div class="property-prices"></div>
+           <div class="property-features"></div>
+
+           <div class="property-prices"></div>
 
         </div>
     `;
@@ -150,32 +155,8 @@ export function createPublicPropertyCard(property, origin) {
             .filter(Boolean)
             .join(", ") || "Localização sob consulta";
 
-    // Exibe as principais características do imóvel.
-    const characteristics = property.characteristics ?? {};
-
-    const features = [
-        ["🛏", characteristics.bedrooms, "Quartos"],
-        ["🚿", characteristics.bathrooms, "Banheiros"],
-        ["🚗", characteristics.parkingSpaces, "Vagas"]
-    ];
-
-    const featuresContainer = card.querySelector(
-        ".property-features"
-    );
-
-    features.forEach(([icon, value, label]) => {
-
-        if (!(value > 0)) return;
-
-        const span = document.createElement("span");
-
-        span.textContent = `${icon} ${value}`;
-
-        span.setAttribute("aria-label", `${value} ${label}`);
-
-        featuresContainer.appendChild(span);
-
-    });
+    // Exibe as áreas e características do imóvel.
+    renderPropertyCardFeatures(card, property);
 
     // Exibe o preço correspondente a cada finalidade.
     const pricesContainer = card.querySelector(".property-prices");
@@ -203,8 +184,25 @@ export function createPublicPropertyCard(property, origin) {
                 Number.isInteger(price) ? 0 : 2
             ) + (isSale ? "" : " / mês");
 
-        priceElement.textContent =
-            `${purposeLabels[purpose]}: ${formattedPrice}`;
+        const priceLabel = document.createElement("span");
+
+        priceLabel.className = "property-price-label";
+
+        priceLabel.textContent = `${purposeLabels[purpose]}:`;
+
+        const priceValue = document.createElement("span");
+
+        priceValue.className = "property-price-value";
+
+        priceValue.textContent = formattedPrice;
+
+        if (priceOnRequest) {
+
+            priceValue.classList.add("property-price-on-request");
+
+        }
+
+        priceElement.append(priceLabel, priceValue);
 
         pricesContainer.appendChild(priceElement);
 

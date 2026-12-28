@@ -652,3 +652,18 @@ integração das páginas públicas, evitando retrabalho.
 - Preservação da identidade visual e da responsividade.
 - Testes de sintaxe e testes funcionais concluídos com sucesso.
 - Nenhuma dependência externa adicionada.
+
+### Revisão visual dos cards públicos
+
+- Substituição dos emojis por ícones SVG reutilizáveis.
+- Centralização dos ícones no módulo propertyIcons.js.
+- Seleção das áreas e características conforme o tipo
+  e subtipo do imóvel.
+- Destaque para as áreas do terreno, construída e privativa.
+- Organização das características em duas colunas com CSS Grid.
+- Utilização de uma porta entreaberta como ícone de suíte.
+- Padronização das fotografias na proporção 4:3.
+- Reorganização da apresentação dos preços.
+- Reutilização dos cards na página inicial, catálogo e favoritos.
+- Compatibilidade com os temas claro e escuro.
+- Nenhuma alteração na estrutura de dados do Firestore.

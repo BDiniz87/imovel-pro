@@ -48,8 +48,13 @@
 
 .listings-layout {
     display: grid;
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: 280px minmax(0, 1fr);
     gap: 32px;
+}
+
+#listings-grid {
+    grid-template-columns:
+        repeat(auto-fill, minmax(min(100%, 240px), 1fr));
 }
 
 /* Botão limpar filtros */
@@ -96,6 +101,10 @@
 
 @media (max-width: 768px) {
     .listings-layout {
+        grid-template-columns: 1fr;
+    }
+
+    #listings-grid {
         grid-template-columns: 1fr;
     }
 }
