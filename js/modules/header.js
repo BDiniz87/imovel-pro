@@ -179,9 +179,7 @@ export function initHeader() {
                 class="theme-toggle"
                 id="theme-toggle"
                 aria-label="Alternar tema"
-            >
-                🌙
-            </button>
+            ></button>
         </nav>
     `;
 

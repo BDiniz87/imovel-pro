@@ -681,3 +681,14 @@ integração das páginas públicas, evitando retrabalho.
 - Preservação da segurança das fotografias públicas.
 - Ausência de reprodução automática e dependências externas.
 - Integração com a página inicial, catálogo e favoritos.
+
+### Revisão do seletor de tema
+
+- Substituição dos emojis de sol e lua por SVGs coloridos.
+- Preservação da aparência dos ícones originais.
+- Padronização dos ícones entre dispositivos.
+- Centralização da lógica de atualização do tema.
+- Preservação da preferência do usuário no localStorage.
+- Área clicável de 44 x 44 pixels.
+- Melhoria da acessibilidade do botão.
+- Nenhuma dependência externa adicionada.
