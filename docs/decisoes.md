@@ -667,3 +667,17 @@ integração das páginas públicas, evitando retrabalho.
 - Reutilização dos cards na página inicial, catálogo e favoritos.
 - Compatibilidade com os temas claro e escuro.
 - Nenhuma alteração na estrutura de dados do Firestore.
+
+### Galeria de fotografias nos cards públicos
+
+- Criação do módulo reutilizável propertyCardGallery.js.
+- Navegação manual por setas e gestos no celular.
+- Navegação circular entre as fotografias.
+- Exibição da fotografia de capa em primeiro lugar.
+- Carregamento das demais fotografias sob demanda.
+- Reutilização dos elementos das fotografias já visitadas.
+- Contador de fotografias.
+- Ocultação dos controles em imóveis com fotografia única.
+- Preservação da segurança das fotografias públicas.
+- Ausência de reprodução automática e dependências externas.
+- Integração com a página inicial, catálogo e favoritos.

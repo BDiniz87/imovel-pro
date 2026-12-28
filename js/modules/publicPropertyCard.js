@@ -1,8 +1,8 @@
 import { isFavorite } from "./favorites.js";
 import { formatCurrency } from "./formatters.js";
 import {
-    getPublicPropertyImageUrl
-} from "../services/publicProperties.js";
+    initPropertyCardGallery
+} from "./propertyCardGallery.js";
 import {
     renderPropertyCardFeatures
 } from "./propertyCardFeatures.js";
@@ -84,37 +84,8 @@ export function createPublicPropertyCard(property, origin) {
     titleLink.href = detailsUrl;
     titleLink.textContent = property.title;
 
-    // Configura a fotografia de capa.
-    const image = card.querySelector("img");
-
-    const placeholder = card.querySelector(
-        ".property-photo-placeholder"
-    );
-
-    function showPlaceholder() {
-
-        image.hidden = true;
-        placeholder.hidden = false;
-
-    }
-
-    const imageUrl = getPublicPropertyImageUrl(
-        property.id,
-        property.photos?.coverImage
-    );
-
-    image.addEventListener("error", showPlaceholder);
-
-    if (imageUrl) {
-
-        image.src = imageUrl;
-
-    } else {
-
-        showPlaceholder();
-
-    }
-
+    // Configura a galeria de fotografias.
+    initPropertyCardGallery(card, property);
     // Identifica as finalidades disponíveis.
     const purposeLabels = {
         venda: "Venda",

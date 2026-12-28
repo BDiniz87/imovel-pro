@@ -1,0 +1,80 @@
+/* ==========================================================
+   GALERIA DE FOTOGRAFIAS DOS CARDS
+   ========================================================== */
+
+.property-card-gallery-controls {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.property-card-gallery-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+
+    border: none;
+    border-radius: 50%;
+
+    background-color: rgba(15, 39, 66, 0.8);
+    color: #ffffff;
+
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.property-card-gallery-button:hover {
+    background-color: #0f2742;
+}
+
+.property-card-gallery-button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+.property-card-gallery-button svg {
+    width: 22px;
+    height: 22px;
+}
+
+.property-card-gallery-button.gallery-previous {
+    left: 8px;
+}
+
+.property-card-gallery-button.gallery-next {
+    right: 8px;
+}
+
+
+/* Contador de fotografias */
+
+.property-card-gallery-counter {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    padding: 4px 10px;
+    border-radius: 16px;
+
+    background-color: rgba(15, 39, 66, 0.85);
+    color: #ffffff;
+
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+
+/* Permite deslizar sem bloquear a rolagem vertical e o zoom. */
+
+.has-photo-gallery .property-image-link {
+    touch-action: pan-y pinch-zoom;
+}
