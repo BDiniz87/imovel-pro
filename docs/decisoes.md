@@ -692,3 +692,41 @@ integração das páginas públicas, evitando retrabalho.
 - Área clicável de 44 x 44 pixels.
 - Melhoria da acessibilidade do botão.
 - Nenhuma dependência externa adicionada.
+
+## Galeria de fotografias na página de detalhes
+
+Decisões implementadas em 28/12/2026:
+
+- Galeria responsiva com miniaturas verticais no desktop
+  e horizontais em dispositivos móveis.
+- Preservação da proporção original das fotografias.
+- Carregamento sob demanda das miniaturas com
+  IntersectionObserver.
+- Reaproveitamento das imagens carregadas em memória
+  durante a permanência na página.
+- Compartilhamento das requisições entre fotografia
+  principal, miniaturas e visualizador ampliado.
+- Liberação dos recursos temporários ao sair da página,
+  respeitando o cache de navegação do navegador.
+- Visualizador ampliado utilizando o elemento HTML dialog.
+- Fundo escuro no visualizador, independentemente
+  do tema selecionado no site.
+- Navegação circular por setas, teclado e gestos.
+- Zoom de até 4x, com ampliação inicial de 2,5x.
+- Zoom por gesto de pinça em dispositivos móveis.
+- Deslocamento da fotografia ampliada.
+- Restauração do zoom ao trocar de fotografia ou
+  fechar o visualizador.
+- Zoom realizado localmente, sem novas requisições
+  de fotografias ao servidor.
+
+Separação de responsabilidades:
+
+- propertyGallery.js: carregamento, cache e miniaturas.
+- propertyLightbox.js: visualizador e navegação.
+- propertyLightboxGestures.js: zoom e gestos.
+- propertyLightbox.css: apresentação do visualizador.
+
+A implementação utiliza como referência a experiência
+obtida no projeto Automóveis do Chiquinho, adaptada à
+arquitetura modular do ImóvelPro.

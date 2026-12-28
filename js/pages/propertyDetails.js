@@ -1,8 +1,10 @@
 import {
-    getPublicPropertyById,
-    getPublicPropertyImageUrl
+    getPublicPropertyById
 } from "../services/publicProperties.js";
 
+import {
+    initPropertyGallery
+} from "../modules/propertyGallery.js";
 import {
     isFavorite,
     initFavoriteButtons
@@ -204,135 +206,6 @@ function renderPrices(property) {
     }
 
 }
-
-
-/* =========================================
-   GALERIA DE FOTOGRAFIAS
-========================================= */
-
-function renderGallery(property) {
-
-    const gallery = propertyDetails.querySelector(
-        ".property-gallery"
-    );
-
-    const mainImage = gallery.querySelector(
-        ".property-details-image"
-    );
-
-    const placeholder = gallery.querySelector(
-        ".property-gallery-placeholder"
-    );
-
-    const thumbnails = gallery.querySelector(
-        ".property-gallery-thumbnails"
-    );
-
-    const photos = property.photos?.images ?? [];
-
-    const paths = photos.map(photo => photo.path);
-
-    const coverImage = property.photos?.coverImage;
-
-    // Coloca a capa em primeiro lugar sem alterar
-    // a ordem das demais fotografias.
-    const orderedPaths = [
-        ...new Set([
-            ...(paths.includes(coverImage) ? [coverImage] : []),
-            ...paths
-        ])
-    ];
-
-    const imageUrls = orderedPaths
-        .map(path => getPublicPropertyImageUrl(property.id, path))
-        .filter(Boolean);
-
-    gallery.classList.toggle(
-        "single-image",
-        imageUrls.length <= 1
-    );
-
-    thumbnails.hidden = imageUrls.length <= 1;
-
-    mainImage.addEventListener("error", () => {
-
-        mainImage.hidden = true;
-        placeholder.hidden = false;
-
-    });
-
-    function selectImage(index) {
-
-        mainImage.hidden = false;
-        placeholder.hidden = true;
-
-        mainImage.src = imageUrls[index];
-
-        mainImage.alt =
-            `${property.title} — Foto ${index + 1}`;
-
-        thumbnails.querySelectorAll("button")
-            .forEach((button, buttonIndex) => {
-
-                const active = buttonIndex === index;
-
-                button.classList.toggle("is-active", active);
-
-                button.setAttribute(
-                    "aria-pressed",
-                    String(active)
-                );
-
-            });
-
-    }
-
-    if (imageUrls.length === 0) {
-
-        mainImage.hidden = true;
-        placeholder.hidden = false;
-
-        return;
-
-    }
-
-    if (imageUrls.length > 1) {
-
-        imageUrls.forEach((url, index) => {
-
-            const button = document.createElement("button");
-
-            button.type = "button";
-            button.className = "property-gallery-thumbnail";
-
-            button.setAttribute(
-                "aria-label",
-                `Visualizar foto ${index + 1} do imóvel`
-            );
-
-            const image = document.createElement("img");
-
-            image.alt = "";
-            image.loading = "lazy";
-            image.decoding = "async";
-            image.src = url;
-
-            button.append(image);
-
-            button.addEventListener("click", () => {
-                selectImage(index);
-            });
-
-            thumbnails.append(button);
-
-        });
-
-    }
-
-    selectImage(0);
-
-}
-
 
 /* =========================================
    CARACTERÍSTICAS E ÁREAS
@@ -721,15 +594,46 @@ function renderProperty(property) {
 
         <div class="property-gallery">
 
-            <img
-                class="property-details-image"
-                decoding="async"
-                alt=""
+            <button
+                type="button"
+                class="property-gallery-open"
+                aria-label="Ampliar fotografia"
+                disabled
             >
 
-            <div class="property-gallery-placeholder" hidden>
-                Fotografia indisponível
-            </div>
+                <img
+                    class="property-details-image"
+                    decoding="async"
+                    alt=""
+                >
+
+                <span
+                    class="property-gallery-placeholder"
+                    hidden
+                >
+                    Fotografia indisponível
+                </span>
+
+                <span
+                    class="property-gallery-expand"
+                    aria-hidden="true"
+                >
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M8 3H3v5M16 3h5v5"/>
+                        <path d="M21 16v5h-5M3 16v5h5"/>
+                    </svg>
+
+                    Ampliar
+                </span>
+
+            </button>
 
             <div
                 class="property-gallery-thumbnails"
@@ -773,7 +677,10 @@ function renderProperty(property) {
         || "Descrição não disponível.";
 
     configureBackLink(property);
-    renderGallery(property);
+    initPropertyGallery(
+        propertyDetails.querySelector(".property-gallery"),
+        property
+    );
     renderPrices(property);
     renderCharacteristics(property);
     renderCosts(property);
