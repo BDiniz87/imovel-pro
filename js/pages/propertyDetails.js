@@ -13,6 +13,9 @@ import {
 import { formatCurrency } from "../modules/formatters.js";
 import { createWhatsAppLink } from "../modules/whatsapp.js";
 import { initDemoDialog, showDemoDialog } from "../modules/demoDialog.js";
+import {
+    renderPropertyDetailsFeatures
+} from "../modules/propertyDetailsFeatures.js";
 
 const urlParams = new URLSearchParams(window.location.search);
 
@@ -206,82 +209,6 @@ function renderPrices(property) {
     }
 
 }
-
-/* =========================================
-   CARACTERÍSTICAS E ÁREAS
-========================================= */
-
-function renderCharacteristics(property) {
-
-    const container = propertyDetails.querySelector(
-        ".property-details-features"
-    );
-
-    const characteristics = property.characteristics ?? {};
-    const areas = property.areas ?? {};
-
-    const formatArea = value =>
-        Number.isFinite(value) && value > 0
-            ? `${value.toLocaleString("pt-BR")} m²`
-            : null;
-
-    const information = [
-
-        ["Quartos", characteristics.bedrooms],
-        ["Suítes", characteristics.suites],
-        ["Banheiros", characteristics.bathrooms],
-        ["Lavabos", characteristics.halfBathrooms],
-        ["Vagas", characteristics.parkingSpaces],
-        ["Salas", characteristics.rooms],
-
-        [
-            "Andar",
-            characteristics.floor === 0
-                ? "Térreo"
-                : Number.isFinite(characteristics.floor)
-                    ? `${characteristics.floor}º`
-                    : null
-        ],
-
-        ["Área do terreno", formatArea(areas.landArea)],
-        ["Área construída", formatArea(areas.builtArea)],
-        ["Área privativa", formatArea(areas.privateArea)]
-
-    ];
-
-    information.forEach(([label, value]) => {
-
-        if (
-            value === null ||
-            value === undefined ||
-            value === ""
-        ) {
-            return;
-        }
-
-        if (typeof value === "number" && !Number.isFinite(value)) {
-            return;
-        }
-
-        const card = document.createElement("div");
-        card.className = "property-feature";
-
-        const number = document.createElement("strong");
-        number.textContent = value;
-
-        const caption = document.createElement("span");
-        caption.textContent = label;
-
-        card.append(number, caption);
-
-        container.append(card);
-
-    });
-
-    container.hidden = container.childElementCount === 0;
-
-}
-
 
 /* =========================================
    CUSTOS ADICIONAIS
@@ -682,7 +609,10 @@ function renderProperty(property) {
         property
     );
     renderPrices(property);
-    renderCharacteristics(property);
+    renderPropertyDetailsFeatures(
+        propertyDetails.querySelector(".property-details-features"),
+        property
+    );
     renderCosts(property);
     renderAmenities(property);
     configureActions(property);

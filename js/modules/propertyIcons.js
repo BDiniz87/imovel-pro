@@ -49,6 +49,20 @@ const iconMarkup = {
     rooms: `
         <rect x="3" y="3" width="18" height="18" rx="1"/>
         <path d="M12 3v8M12 15v6M3 12h5M16 12h5"/>
+    `,
+
+    halfBathrooms: `
+        <path d="M5 11V5a3 3 0 0 1 6 0v2"/>
+        <path d="M11 7h3M3 11h18"/>
+        <path d="M4 11v2a5 5 0 0 0 5 5h6
+                a5 5 0 0 0 5-5v-2"/>
+        <path d="M10 18v3m4-3v3M8 21h8"/>
+    `,
+
+    floor: `
+        <path d="M3 20h5v-5h5v-5h8"/>
+        <path d="M3 20h18M21 10v10"/>
+        <path d="M14 7l5-5M15 2h4v4"/>
     `
 
 };

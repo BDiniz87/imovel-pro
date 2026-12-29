@@ -730,3 +730,30 @@ Separação de responsabilidades:
 A implementação utiliza como referência a experiência
 obtida no projeto Automóveis do Chiquinho, adaptada à
 arquitetura modular do ImóvelPro.
+
+## Modernização das características na página de detalhes
+
+Decisões implementadas em 29/12/2026:
+
+- Reutilização dos ícones SVG dos cards públicos.
+- Inclusão de ícones específicos para lavabos e andar.
+- Separação visual entre áreas e características do imóvel.
+- Maior destaque para as áreas do terreno, construída e privativa.
+- Reutilização da função formatArea do módulo formatters.js.
+- Extração da seleção e renderização das informações para
+  propertyDetailsFeatures.js.
+- Ocultação automática de grupos sem informações disponíveis.
+- Preservação de características com valor zero.
+- Apresentação do andar zero como Térreo.
+- Layout responsivo compatível com os temas claro e escuro.
+- Remoção das regras CSS antigas e redundantes.
+
+### Melhorias planejadas
+
+- Refinamento da apresentação dos preços.
+- Aproximação dos custos adicionais aos preços.
+- Botão de WhatsApp próximo aos preços, mantendo também
+  o botão ao final da página.
+- Mapa de localização respeitando a visibilidade do endereço.
+- Carregamento do mapa sob demanda.
+- Open Graph individual por imóvel antes da publicação comercial.

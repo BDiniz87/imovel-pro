@@ -107,34 +107,70 @@
 }
 
 /* =========================================
-   CARACTERÍSTICAS DO IMÓVEL
+   CARACTERÍSTICAS E ÁREAS DO IMÓVEL
 ========================================= */
-
-/*
-   Organiza quartos, banheiros e vagas
-   em três colunas de larguras iguais.
-*/
 
 .property-details-features {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 28px;
 
     width: 100%;
     max-width: 900px;
 
-    margin: 24px auto 0;
+    margin: 28px auto 0;
 }
 
-/* Aparência de cada característica */
+
+/* Grupos de informações */
+
+.property-details-metric-group {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+
+.property-details-metric-group h2 {
+    margin: 0;
+
+    color: var(--color-text);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+
+/* Grade de características */
+
+.property-details-metrics {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 12px;
+}
+
+
+/* Grade de áreas */
+
+.property-details-metrics--areas {
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+}
+
+
+/* Card de informação */
+
 .property-feature {
     display: flex;
     flex-direction: column;
+
     align-items: center;
     justify-content: center;
-    gap: 8px;
 
-    padding: 24px 16px;
+    gap: 8px;
+    min-width: 0;
+
+    padding: 20px 12px;
 
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -144,21 +180,129 @@
     text-align: center;
 }
 
-/* Ícone da característica */
-.property-feature-icon {
-    font-size: 2rem;
-    line-height: 1;
+
+/* Ícones SVG */
+
+.property-feature .property-icon {
+    width: 28px;
+    height: 28px;
+
+    color: var(--color-text-secondary);
 }
 
-/* Número de quartos, banheiros ou vagas */
-.property-feature strong {
+
+/* Valores e legendas */
+
+.property-feature-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.property-feature-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+}
+
+.property-feature-label {
+    font-size: 0.9rem;
+    line-height: 1.4;
+
+    color: var(--color-text-secondary);
+}
+
+
+/* Destaque específico das áreas */
+
+.property-feature--area {
+    flex-direction: row;
+
+    justify-content: flex-start;
+    align-items: center;
+
+    gap: 14px;
+    padding: 20px;
+
+    text-align: left;
+}
+
+.property-feature--area .property-icon {
+    width: 32px;
+    height: 32px;
+}
+
+.property-feature--area .property-feature-value {
     font-size: 1.5rem;
 }
 
-/* Legenda abaixo do número */
-.property-feature > span:last-child {
-    color: var(--color-text-secondary);
-    font-size: 0.9rem;
+
+/* Responsividade das características */
+
+@media (max-width: 600px) {
+
+    .property-details-features {
+        gap: 24px;
+    }
+
+    .property-details-metrics {
+        gap: 8px;
+    }
+
+    .property-details-metric-group h2 {
+        font-size: 1.15rem;
+    }
+
+    .property-feature {
+        gap: 6px;
+        padding: 16px 8px;
+        border-radius: 8px;
+    }
+
+    .property-feature .property-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .property-feature-value {
+        font-size: 1.2rem;
+    }
+
+    .property-feature-label {
+        font-size: 0.8rem;
+    }
+
+    .property-feature--area {
+        gap: 10px;
+        padding: 16px 12px;
+    }
+
+    .property-feature--area .property-icon {
+        width: 28px;
+        height: 28px;
+    }
+
+    .property-feature--area .property-feature-value {
+        font-size: 1.3rem;
+    }
+
+}
+
+
+@media (max-width: 360px) {
+
+    .property-details-metrics {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .property-details-metrics--areas {
+        grid-template-columns: 1fr;
+    }
+
 }
 
 /* =========================================
@@ -186,14 +330,6 @@
     .property-details-title {
         font-size: 1.75rem;
     }
-
-    .property-details-features {
-        gap: 12px;
-    }
-
-    .property-feature {
-        padding: 20px 12px;
-    }
 }
 
 /* Celulares */
@@ -206,42 +342,8 @@
         border-radius: 8px;
     }
 
-    /*
-       Mantém três características lado a lado,
-       mas com dimensões compactas.
-    */
-    .property-details-features {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .property-feature {
-        gap: 6px;
-        padding: 16px 6px;
-        border-radius: 8px;
-    }
-
-    .property-feature-icon {
-        font-size: 1.5rem;
-    }
-
-    .property-feature strong {
-        font-size: 1.25rem;
-    }
-
-    .property-feature > span:last-child {
-        font-size: 0.75rem;
-    }
-
     .property-details-price {
         font-size: 1.5rem;
-    }
-}
-
-/* Celulares muito estreitos */
-@media (max-width: 360px) {
-    .property-details-features {
-        grid-template-columns: 1fr;
     }
 }
 
