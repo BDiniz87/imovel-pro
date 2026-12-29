@@ -757,3 +757,22 @@ Decisões implementadas em 29/12/2026:
 - Mapa de localização respeitando a visibilidade do endereço.
 - Carregamento do mapa sob demanda.
 - Open Graph individual por imóvel antes da publicação comercial.
+
+## Refinamento do bloco comercial do imóvel
+
+Decisões implementadas em 29/12/2026:
+
+- Redução do tamanho dos preços na página de detalhes.
+- Separação visual entre finalidade, valor e periodicidade.
+- Criação da função reutilizável formatCurrencyCompact.
+- Exibição de centavos somente quando necessários.
+- Preservação dos preços sob consulta e selos de reserva.
+- Reposicionamento dos custos adicionais próximo aos preços.
+- Preservação da periodicidade mensal ou anual do IPTU.
+- Inclusão de um botão de WhatsApp próximo aos preços.
+- Manutenção do botão de WhatsApp ao final da página.
+- Reutilização da lógica de contato nos dois botões.
+- Preservação do comportamento demonstrativo.
+- Layout responsivo para o bloco comercial.
+- Remoção dos estilos antigos de preços.
+- Nenhuma alteração na infraestrutura do Firebase.

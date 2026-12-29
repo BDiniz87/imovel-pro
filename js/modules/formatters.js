@@ -37,3 +37,14 @@ export function formatArea(value) {
     return `${value.toLocaleString("pt-BR")} m²`;
 
 }
+
+// Exibe casas decimais apenas quando necessárias.
+export function formatCurrencyCompact(value) {
+
+    const fractionDigits = Number.isInteger(value)
+        ? 0
+        : 2;
+
+    return formatCurrency(value, fractionDigits);
+
+}

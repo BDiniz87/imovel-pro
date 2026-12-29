@@ -10,7 +10,7 @@ import {
     initFavoriteButtons
 } from "../modules/favorites.js";
 
-import { formatCurrency } from "../modules/formatters.js";
+import { formatCurrencyCompact } from "../modules/formatters.js";
 import { createWhatsAppLink } from "../modules/whatsapp.js";
 import { initDemoDialog, showDemoDialog } from "../modules/demoDialog.js";
 import {
@@ -155,19 +155,31 @@ function renderPrices(property) {
 
     const purposes = property.purposes ?? [];
 
-    function appendPrice(label, price, onRequest, status, suffix) {
+    container.replaceChildren();
 
-        const line = document.createElement("div");
 
-        let formattedPrice = onRequest
-            ? "Sob consulta"
-            : formatCurrency(price, 2);
+    function appendPrice(
+        label,
+        price,
+        onRequest,
+        status,
+        suffix
+    ) {
 
-        if (!onRequest && Number.isFinite(price)) {
-            formattedPrice += suffix;
-        }
+        const item = document.createElement("div");
+        item.className = "property-price-item";
 
-        line.textContent = `${label}: ${formattedPrice}`;
+
+        // Rótulo e situação comercial.
+        const heading = document.createElement("div");
+        heading.className = "property-price-heading";
+
+        const caption = document.createElement("span");
+        caption.className = "property-price-label";
+        caption.textContent = label;
+
+        heading.append(caption);
+
 
         if (status === "reserved") {
 
@@ -176,13 +188,47 @@ function renderPrices(property) {
             badge.className = "property-reserved";
             badge.textContent = "Reservado";
 
-            line.append(badge);
+            heading.append(badge);
 
         }
 
-        container.append(line);
+
+        // Valor e periodicidade.
+        const amount = document.createElement("div");
+        amount.className = "property-price-amount";
+
+        const value = document.createElement("strong");
+        value.className = "property-price-value";
+
+        value.textContent = onRequest
+            ? "Sob consulta"
+            : formatCurrencyCompact(price);
+
+        amount.append(value);
+
+
+        if (
+            !onRequest &&
+            Number.isFinite(price) &&
+            suffix
+        ) {
+
+            const period = document.createElement("span");
+
+            period.className = "property-price-period";
+            period.textContent = suffix;
+
+            amount.append(period);
+
+        }
+
+
+        item.append(heading, amount);
+
+        container.append(item);
 
     }
+
 
     if (purposes.includes("venda")) {
 
@@ -196,6 +242,7 @@ function renderPrices(property) {
 
     }
 
+
     if (purposes.includes("aluguel")) {
 
         appendPrice(
@@ -203,10 +250,14 @@ function renderPrices(property) {
             property.rentPrice,
             property.rentPriceOnRequest,
             property.rentStatus,
-            " / mês"
+            "/ mês"
         );
 
     }
+
+
+    container.hidden =
+        container.childElementCount === 0;
 
 }
 
@@ -238,7 +289,7 @@ function renderCosts(property) {
 
         appendCost(
             "Condomínio",
-            `${formatCurrency(costs.condominiumFee)} / mês`
+            `${formatCurrencyCompact(costs.condominiumFee)} / mês`
         );
 
     }
@@ -255,7 +306,7 @@ function renderCosts(property) {
 
         appendCost(
             "IPTU",
-            `${formatCurrency(costs.iptu.amount)}${suffix}`
+            `${formatCurrencyCompact(costs.iptu.amount)}${suffix}`
         );
 
     }
@@ -426,39 +477,47 @@ function configureActions(property) {
 
     const whatsappUrl = createWhatsAppLink(whatsappMessage);
 
-    const contact = propertyDetails.querySelector(
+    const contacts = propertyDetails.querySelectorAll(
         ".property-contact"
     );
 
-    const contactButton = document.createElement(
-        whatsappUrl ? "a" : "button"
-    );
+    contacts.forEach(contact => {
 
-    contactButton.className =
-        "whatsapp-button property-whatsapp-button";
+        const contactButton = document.createElement(
+            whatsappUrl ? "a" : "button"
+        );
 
-    contactButton.innerHTML = `
-        <img src="assets/icons/whatsapp.svg" alt="">
-        Tenho interesse
-    `;
+        contactButton.className =
+            "whatsapp-button property-whatsapp-button";
 
-    if (whatsappUrl) {
+        contactButton.innerHTML = `
+            <img src="assets/icons/whatsapp.svg" alt="">
+            Tenho interesse
+        `;
 
-        contactButton.href = whatsappUrl;
-        contactButton.target = "_blank";
-        contactButton.rel = "noopener noreferrer";
 
-    } else {
+        if (whatsappUrl) {
 
-        contactButton.type = "button";
+            contactButton.href = whatsappUrl;
+            contactButton.target = "_blank";
+            contactButton.rel = "noopener noreferrer";
 
-        contactButton.addEventListener("click", () => {
-            showDemoDialog("WhatsApp");
-        });
+        } else {
 
-    }
+            contactButton.type = "button";
 
-    contact.append(contactButton);
+            contactButton.addEventListener("click", () => {
+
+                showDemoDialog("WhatsApp");
+
+            });
+
+        }
+
+
+        contact.replaceChildren(contactButton);
+
+    });
 
 }
 
@@ -570,18 +629,31 @@ function renderProperty(property) {
 
         </div>
 
-        <div class="property-details-price"></div>
+        <div class="property-commercial">
+
+            <div class="property-commercial-main">
+
+                <div class="property-details-price"></div>
+
+                <div class="property-contact"></div>
+
+            </div>
+
+            <section class="property-costs" hidden>
+
+                <h2>Custos adicionais</h2>
+
+                <ul class="property-cost-list" role="list"></ul>
+
+            </section>
+
+        </div>
 
         <div class="property-details-features"></div>
 
         <section class="property-description">
             <h2>Sobre este imóvel</h2>
             <p id="property-description-text"></p>
-        </section>
-
-        <section class="property-description property-costs">
-            <h2>Custos adicionais</h2>
-            <ul class="property-information-list"></ul>
         </section>
 
         <div class="property-amenities"></div>
