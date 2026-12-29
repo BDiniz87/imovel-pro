@@ -776,3 +776,18 @@ Decisões implementadas em 29/12/2026:
 - Layout responsivo para o bloco comercial.
 - Remoção dos estilos antigos de preços.
 - Nenhuma alteração na infraestrutura do Firebase.
+
+## Refinamento das comodidades e descrição do imóvel
+
+Decisões implementadas em 29/12/2026:
+
+- Substituição dos bullets tradicionais por SVGs de confirmação.
+- Reutilização do módulo propertyIcons.js.
+- Utilização da cor de destaque do tema nos SVGs.
+- Padronização dos títulos e espaçamentos das seções.
+- Remoção de itens vazios, inválidos e duplicados.
+- Ocultação automática de grupos sem informações.
+- Melhoria da legibilidade de descrições extensas.
+- Preservação das quebras de linha cadastradas pelo corretor.
+- Compatibilidade com os temas claro e escuro.
+- Nenhuma dependência externa ou leitura adicional do Firestore.

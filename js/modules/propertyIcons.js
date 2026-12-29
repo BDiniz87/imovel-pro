@@ -63,6 +63,10 @@ const iconMarkup = {
         <path d="M3 20h5v-5h5v-5h8"/>
         <path d="M3 20h18M21 10v10"/>
         <path d="M14 7l5-5M15 2h4v4"/>
+    `,
+
+    check: `
+        <path d="m5 12 4 4L19 6"/>
     `
 
 };

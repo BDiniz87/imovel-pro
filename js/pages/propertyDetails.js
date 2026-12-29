@@ -16,6 +16,9 @@ import { initDemoDialog, showDemoDialog } from "../modules/demoDialog.js";
 import {
     renderPropertyDetailsFeatures
 } from "../modules/propertyDetailsFeatures.js";
+import {
+    createPropertyIcon
+} from "../modules/propertyIcons.js";
 
 const urlParams = new URLSearchParams(window.location.search);
 
@@ -329,43 +332,74 @@ function renderAmenities(property) {
     const features = property.features ?? {};
 
     const groups = [
-
         ["Comodidades do imóvel", features.property],
         ["Infraestrutura do condomínio", features.condominium],
         ["Diferenciais", features.custom]
-
     ];
+
+    container.replaceChildren();
+
 
     groups.forEach(([title, items]) => {
 
-        if (!Array.isArray(items) || items.length === 0) {
-            return;
-        }
+        if (!Array.isArray(items)) return;
+
+
+        // Remove itens inválidos, vazios e duplicados.
+        const validItems = [...new Set(
+
+            items
+                .filter(item => typeof item === "string")
+                .map(item => item.trim())
+                .filter(Boolean)
+
+        )];
+
+        if (validItems.length === 0) return;
+
 
         const section = document.createElement("section");
+
         section.className = "property-description";
 
         const heading = document.createElement("h2");
+
         heading.textContent = title;
 
-        const list = document.createElement("ul");
-        list.className = "property-information-list";
 
-        items.forEach(item => {
+        const list = document.createElement("ul");
+
+        list.className = "property-information-list";
+        list.setAttribute("role", "list");
+
+
+        validItems.forEach(item => {
 
             const listItem = document.createElement("li");
 
-            listItem.textContent = item;
+            const text = document.createElement("span");
+
+            text.textContent = item;
+
+            listItem.append(
+                createPropertyIcon("check"),
+                text
+            );
 
             list.append(listItem);
 
         });
+
 
         section.append(heading, list);
 
         container.append(section);
 
     });
+
+
+    container.hidden =
+        container.childElementCount === 0;
 
 }
 
@@ -670,10 +704,15 @@ function renderProperty(property) {
         ".property-details-location"
     ).textContent = formatLocation(property.location);
 
+    const description =
+        typeof property.description === "string"
+            ? property.description.trim()
+            : "";
+
     propertyDetails.querySelector(
         "#property-description-text"
-    ).textContent = property.description
-        || "Descrição não disponível.";
+    ).textContent =
+        description || "Descrição não disponível.";
 
     configureBackLink(property);
     initPropertyGallery(
