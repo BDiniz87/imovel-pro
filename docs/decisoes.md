@@ -791,3 +791,36 @@ Decisões implementadas em 29/12/2026:
 - Preservação das quebras de linha cadastradas pelo corretor.
 - Compatibilidade com os temas claro e escuro.
 - Nenhuma dependência externa ou leitura adicional do Firestore.
+
+## 29/12/2026 — Localização dos imóveis no Google Maps
+
+Implementada a visualização da localização dos imóveis
+utilizando a Google Maps Embed API.
+
+Decisões:
+
+- Utilizar a Maps Embed API, atualmente gratuita e sem
+  limite de requisições.
+- Utilizar chave de API exclusiva, restrita ao serviço
+  Maps Embed API e aos sites autorizados.
+- Centralizar a configuração em js/config.js.
+- Carregar o mapa somente mediante solicitação do visitante.
+- Disponibilizar link externo para o Google Maps.
+- Respeitar as configurações de visibilidade existentes:
+  - full: endereço público, sem complemento.
+  - neighborhood: localização aproximada do bairro.
+  - hidden: não exibir a seção de localização.
+- Utilizar somente os dados públicos do imóvel.
+- Não realizar leituras adicionais no Firestore.
+- Não adicionar dependências, coordenadas geográficas
+  ou novos campos ao painel administrativo.
+- Manter o link externo disponível mesmo sem chave de API.
+
+Testes responsivos confirmaram que o iframe ocupa
+corretamente as dimensões do painel. Foi identificada
+uma provável falha de escala no emulador do Chrome.
+
+Pendências para publicação:
+
+- Autorizar o domínio oficial na chave da API.
+- Validar a visualização em dispositivos móveis reais.

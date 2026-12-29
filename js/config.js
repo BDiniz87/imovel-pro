@@ -7,6 +7,10 @@ export const siteConfig = {
 
     whatsappNumber: "",
 
+    maps: {
+        embedApiKey: "AIzaSyDxUOHdmqlL_Y_-3edeensPGmTB0BlHlbM"
+    },
+
     social: {
         instagram: "",
         facebook: ""

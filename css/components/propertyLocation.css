@@ -1,0 +1,118 @@
+/* =========================================
+   LOCALIZAÇÃO DO IMÓVEL
+========================================= */
+
+.property-location .property-map-address {
+    color: var(--color-text);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.property-location .property-map-notice {
+    font-size: 0.875rem;
+    margin-top: 4px;
+}
+
+
+/* Área de visualização */
+
+.property-map-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+
+    width: 100%;
+    min-height: 180px;
+    margin-top: 16px;
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+
+    overflow: hidden;
+}
+
+
+/* Botão para carregamento do mapa */
+
+.property-map-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 44px;
+    padding: 12px 20px;
+
+    background-color: var(--color-primary);
+    color: #ffffff;
+
+    border: none;
+    border-radius: 8px;
+
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: background-color var(--transition);
+}
+
+.property-map-button img {
+    width: 20px;
+    height: 20px;
+
+    filter: brightness(0) invert(1);
+}
+
+.property-map-button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+
+/* Mapa incorporado */
+
+.property-map-frame {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+    height: 360px;
+
+    border: none;
+}
+
+
+/* Link externo */
+
+.property-map-link {
+    display: inline-block;
+
+    padding-block: 12px;
+
+    color: var(--color-selected);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.property-map-link:hover {
+    text-decoration: underline;
+}
+
+
+/* Acessibilidade */
+
+.property-map-button:focus-visible,
+.property-map-link:focus-visible {
+    outline: 2px solid var(--color-selected);
+    outline-offset: 4px;
+}
+
+
+/* Dispositivos móveis */
+
+@media (max-width: 600px) {
+
+    .property-map-frame {
+        height: 280px;
+    }
+
+}

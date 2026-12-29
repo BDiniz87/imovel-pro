@@ -19,6 +19,9 @@ import {
 import {
     createPropertyIcon
 } from "../modules/propertyIcons.js";
+import {
+    renderPropertyLocation
+} from "../modules/propertyLocation.js";
 
 const urlParams = new URLSearchParams(window.location.search);
 
@@ -692,6 +695,11 @@ function renderProperty(property) {
 
         <div class="property-amenities"></div>
 
+        <section
+            class="property-description property-location"
+            hidden
+        ></section>
+
         <div class="property-contact"></div>
 
     `;
@@ -726,6 +734,10 @@ function renderProperty(property) {
     );
     renderCosts(property);
     renderAmenities(property);
+    renderPropertyLocation(
+        propertyDetails.querySelector(".property-location"),
+        property.location
+    );
     configureActions(property);
 
 }
