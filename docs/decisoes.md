@@ -824,3 +824,16 @@ Pendências para publicação:
 
 - Autorizar o domínio oficial na chave da API.
 - Validar a visualização em dispositivos móveis reais.
+
+## 30/12/2026 — Preparação de publicações para redes sociais
+
+- Inclusão do gerador de legendas e links no escopo da primeira versão comercial, antes da paginação administrativa e da PWA.
+- Reaproveitar a experiência do Automóveis do Chiquinho, sem novas APIs.
+- Consultar exclusivamente a coleção publicProperties após a autorização administrativa.
+- Gerar legenda editável com finalidades públicas, preços, custos, características, áreas, descrição, comodidades, diferenciais e hashtags.
+- Utilizar somente bairro, cidade e estado autorizados para divulgação; não inserir rua, número, complemento ou CEP automaticamente na legenda.
+- Orientar o corretor a revisar o texto livre antes de compartilhar.
+- Gerar links HTTPS para o domínio público configurado em siteConfig.site.publicBaseUrl, com parâmetros UTM de Instagram Stories.
+- Manter contador de caracteres, confirmação antes de substituir texto e cópia com feedback.
+- Páginas Sobre e Contato aprovadas para a base demonstrativa; personalizar para cada cliente.
+- Paginação administrativa passa a anteceder imediatamente a implementação da PWA.

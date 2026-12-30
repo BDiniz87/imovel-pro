@@ -2,6 +2,7 @@ export const siteConfig = {
     site: {
         name: "Imóvel Pro",
         nameHighlight: "Pro",
+        publicBaseUrl: "https://bdiniz87.github.io/imovel-pro/",
         description: "Encontre o imóvel ideal com atendimento personalizado."
     },
 

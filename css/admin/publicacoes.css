@@ -1,0 +1,85 @@
+/* Página de preparação de publicações */
+.publication-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    background-color: var(--admin-surface);
+}
+
+.publication-section h2 {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+}
+
+.publication-section label {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.publication-section select,
+.publication-section textarea,
+.publication-section input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    color: var(--admin-text);
+    background-color: var(--admin-surface);
+}
+
+.publication-section textarea {
+    min-height: 260px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.publication-section input[readonly] {
+    background-color: var(--admin-background);
+}
+
+.publication-section .publication-primary {
+    background-color: var(--admin-primary);
+    border-color: var(--admin-primary);
+    color: #fff;
+}
+
+.publication-section .publication-primary:hover:not(:disabled) {
+    background-color: var(--admin-primary-hover);
+}
+
+.publication-message,
+.caption-counter {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--admin-text-secondary);
+}
+
+.caption-counter {
+    align-self: flex-end;
+}
+
+.caption-counter.is-over-limit {
+    font-weight: 700;
+    color: var(--admin-danger);
+}
+
+@media (max-width: 600px) {
+    .publication-section {
+        padding: 16px;
+    }
+
+    .publication-section .admin-button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .publication-section textarea {
+        min-height: 300px;
+    }
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Publicações | ImóvelPro</title>
+
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+    <link rel="stylesheet" href="../css/admin/admin.css">
+    <link rel="stylesheet" href="../css/admin/publicacoes.css">
+    <link rel="stylesheet" href="../css/components/modal.css">
+    <link rel="stylesheet" href="../css/components/toast.css">
+</head>
+<body>
+    <div id="loading" class="loading" role="status">
+        Verificando acesso...
+    </div>
+
+    <div id="admin-content" hidden>
+        <header class="admin-header">
+            <p class="admin-brand">Imóvel<span>Pro</span></p>
+            <a href="./painel.html" class="admin-button">Voltar ao painel</a>
+        </header>
+
+        <main class="admin-main">
+            <h1>Preparar publicação</h1>
+            <p class="admin-description">
+                Gere legendas e links para divulgar seus imóveis no Instagram.
+            </p>
+
+            <section class="publication-section" aria-label="Selecionar imóvel">
+                <label for="publication-property">Selecionar imóvel publicado</label>
+                <select id="publication-property" disabled>
+                    <option value="">Carregando imóveis...</option>
+                </select>
+                <p id="publication-message" class="publication-message" role="status"></p>
+                <button id="publication-retry" class="admin-button" type="button" hidden>
+                    Tentar novamente
+                </button>
+            </section>
+
+            <section class="publication-section" aria-labelledby="caption-heading">
+                <h2 id="caption-heading">Legenda para Instagram</h2>
+                <button id="generate-caption" class="admin-button publication-primary" type="button" disabled>
+                    Gerar legenda
+                </button>
+                <label for="publication-caption">Legenda</label>
+                <textarea id="publication-caption" rows="12"
+                    placeholder="Selecione um imóvel e gere a legenda."
+                    aria-describedby="caption-counter caption-note" disabled></textarea>
+                <p id="caption-counter" class="caption-counter">0 / 2200 caracteres</p>
+                <p id="caption-note" class="publication-message">
+                    Revise a descrição e os diferenciais antes de copiar. A legenda pode ser editada.
+                </p>
+                <button id="copy-caption" class="admin-button" type="button" disabled>
+                    Copiar legenda
+                </button>
+            </section>
+
+            <section class="publication-section" aria-labelledby="link-heading">
+                <h2 id="link-heading">Link para Stories</h2>
+                <button id="generate-link" class="admin-button publication-primary" type="button" disabled>
+                    Gerar link do anúncio
+                </button>
+                <label for="publication-link">Link do imóvel</label>
+                <input id="publication-link" type="text" readonly
+                    placeholder="O link aparecerá aqui.">
+                <button id="copy-link" class="admin-button" type="button" disabled>
+                    Copiar link
+                </button>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="../js/admin/publicacoes.js"></script>
+</body>
+</html>
