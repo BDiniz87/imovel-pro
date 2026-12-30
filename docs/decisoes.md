@@ -837,3 +837,16 @@ Pendências para publicação:
 - Manter contador de caracteres, confirmação antes de substituir texto e cópia com feedback.
 - Páginas Sobre e Contato aprovadas para a base demonstrativa; personalizar para cada cliente.
 - Paginação administrativa passa a anteceder imediatamente a implementação da PWA.
+
+## Aprimoramento dos cards administrativos — 30/12/2026
+
+- Indicação visual dos imóveis marcados como destaque.
+- Exibição independente das situações comerciais de venda e aluguel.
+- Indicadores para disponível, reservado, vendido e alugado.
+- Padronização dos preços com formatCurrencyCompact.
+- Exibição da periodicidade mensal dos aluguéis.
+- Acesso direto ao anúncio publicado em uma nova aba.
+- Aprimoramento da organização dos indicadores no celular.
+- Remoção de regras CSS redundantes.
+- Nenhuma consulta adicional ao Firestore.
+- Nenhuma alteração nas regras de negócio ou na infraestrutura.

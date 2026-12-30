@@ -1,4 +1,4 @@
-import { formatCurrency } from "../modules/formatters.js";
+import { formatCurrencyCompact } from "../modules/formatters.js";
 import { getPropertyImageBlob } from "../services/propertyImages.js";
 
 // Armazena as fotografias de capa carregadas durante a sessão da página.
@@ -40,6 +40,52 @@ const propertyStatusLabels = {
     deleting: "Exclusão pendente"
 };
 
+// Rótulos das situações comerciais.
+const commercialStatusLabels = {
+    available: "Disponível",
+    reserved: "Reservado",
+    sold: "Vendido",
+    rented: "Alugado"
+};
+
+// Cria a informação de preço e situação comercial.
+function createCommercialInfo(label, price, onRequest, status) {
+
+    const item = document.createElement("p");
+    const priceText = document.createElement("span");
+
+    let value = onRequest
+        ? "Sob consulta"
+        : formatCurrencyCompact(price);
+
+    if (
+        label === "Aluguel" &&
+        !onRequest &&
+        Number.isFinite(price)
+    ) {
+        value += " / mês";
+    }
+
+    priceText.textContent = `${label}: ${value}`;
+
+    item.appendChild(priceText);
+
+    // Exibe a situação somente quando estiver informada.
+    if (Object.hasOwn(commercialStatusLabels, status)) {
+
+        const badge = document.createElement("span");
+
+        badge.className = "commercial-status";
+        badge.dataset.status = status;
+        badge.textContent = commercialStatusLabels[status];
+
+        item.appendChild(badge);
+
+    }
+
+    return item;
+}
+
 // Cria o card de um imóvel para a listagem administrativa.
 export function createAdminPropertyCard(property) {
     const card = document.createElement("article");
@@ -71,7 +117,24 @@ export function createAdminPropertyCard(property) {
             <div class="property-card-info">
                 <div class="property-card-heading">
                     <h2 class="property-card-title"></h2>
-                    <span class="property-status"></span>
+
+                    <div class="property-card-badges">
+                        <span class="property-status"></span>
+
+                        <span class="property-featured" hidden>
+                            <svg width="14" height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                            Destaque
+                        </span>
+                    </div>
                 </div>
                 <p class="property-card-location"></p>
                 <div class="property-card-prices"></div>
@@ -101,6 +164,15 @@ export function createAdminPropertyCard(property) {
                 Publicar
             </button>
 
+            <a
+                class="property-view-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+            >
+                Visualizar anúncio
+            </a>
+
         </div>
     `;
 
@@ -121,24 +193,28 @@ export function createAdminPropertyCard(property) {
 
     if (purposes.includes("venda")) {
 
-        const salePrice = document.createElement("p");
+        pricesContainer.appendChild(
+            createCommercialInfo(
+                "Venda",
+                property.salePrice,
+                property.salePriceOnRequest,
+                property.saleStatus
+            )
+        );
 
-        salePrice.textContent = property.salePriceOnRequest
-            ? "Venda: Sob consulta"
-            : `Venda: ${formatCurrency(property.salePrice)}`;
-
-        pricesContainer.appendChild(salePrice);
     }
 
     if (purposes.includes("aluguel")) {
 
-        const rentPrice = document.createElement("p");
+        pricesContainer.appendChild(
+            createCommercialInfo(
+                "Aluguel",
+                property.rentPrice,
+                property.rentPriceOnRequest,
+                property.rentStatus
+            )
+        );
 
-        rentPrice.textContent = property.rentPriceOnRequest
-            ? "Aluguel: Sob consulta"
-            : `Aluguel: ${formatCurrency(property.rentPrice)}`;
-
-        pricesContainer.appendChild(rentPrice);
     }
 
     // Identifica a situação de publicação do imóvel.
@@ -148,6 +224,11 @@ export function createAdminPropertyCard(property) {
         propertyStatusLabels[property.status] ?? "Não informado";
 
     statusBadge.dataset.status = property.status ?? "";
+
+    // Exibe a indicação de destaque cadastrada no imóvel.
+    const featuredBadge = card.querySelector(".property-featured");
+
+    featuredBadge.hidden = property.featured !== true;
 
     // Configura as ações conforme a situação do imóvel.
     const deleteButton = card.querySelector('[data-action="delete"]');
@@ -199,10 +280,18 @@ export function createAdminPropertyCard(property) {
 
     });
 
+    const viewLink = card.querySelector(".property-view-link");
+
     if (property.status === "published") {
 
         publishButton.textContent = "Retirar do site";
         publishButton.dataset.action = "hide";
+
+        // Permite visualizar o anúncio sem sair do painel.
+        viewLink.href =
+            `../imovel.html?id=${encodeURIComponent(property.id)}`;
+
+        viewLink.hidden = false;
 
     }
 
